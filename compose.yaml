@@ -87,7 +87,7 @@ services:
     build:
       context: .
       dockerfile: web/Dockerfile
-    ports: ['8080:80']
+    ports: ['${PORTAL_PORT:-8088}:80']
     restart: unless-stopped
     depends_on:
       applications: {condition: service_healthy}
@@ -166,6 +166,7 @@ services:
   card-worker:
     profiles: [cards]
     <<: *worker
+    restart: 'no'
     command: [node, dist/card-worker.js]
     stop_grace_period: 30s
     environment: *examsenv
@@ -173,6 +174,7 @@ services:
   card-urgent-worker:
     profiles: [cards]
     <<: *worker
+    restart: 'no'
     command: [node, dist/card-worker.js]
     stop_grace_period: 30s
     environment:

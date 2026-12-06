@@ -746,6 +746,130 @@
           "schema":
             "type": "string"
             "format": "uuid"
+  "/api/allocation/centres/{examId}":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Allocation"
+      "summary": "GET /api/allocation/centres/{examId}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationgetapiallocationcentresexamId"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "examId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+    "post":
+      "tags":
+        - "Allocation"
+      "summary": "POST /api/allocation/centres/{examId}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationpostapiallocationcentresexamId"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "examId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CentreBatch"
+  "/api/allocation/centre-snapshots":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "post":
+      "tags":
+        - "Allocation"
+      "summary": "POST /api/allocation/centre-snapshots"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationpostapiallocationcentresnapshots"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CentreSnapshot"
   "/api/allocation/eligible/{examId}":
     "servers":
       -
@@ -2611,6 +2735,50 @@
       "scheme": "bearer"
       "description": "Signed token from /api/result-access; restricted to one exam/candidate, one-hour expiry"
   "schemas":
+    "CentreBatch":
+      "type": "object"
+      "properties":
+        "capacities":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "id":
+                "type": "string"
+              "district":
+                "type": "string"
+              "centre":
+                "type": "string"
+              "sitting":
+                "type": "string"
+              "seats":
+                "type": "integer"
+                "minimum": 0
+              "groundFloor":
+                "type": "integer"
+                "minimum": 0
+              "scribes":
+                "type": "integer"
+                "minimum": 0
+            "required":
+              - "id"
+              - "district"
+              - "centre"
+              - "sitting"
+              - "seats"
+              - "groundFloor"
+              - "scribes"
+          "minItems": 1
+          "maxItems": 10000
+      "required":
+        - "capacities"
+    "CentreSnapshot":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+      "required":
+        - "examId"
     "Examination":
       "type": "object"
       "properties":

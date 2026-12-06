@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-const base=process.env.PORTAL_URL??'http://localhost:8080';
+const base=process.env.PORTAL_URL??'http://localhost:8088';
 async function call(service,path,token,body){const response=await fetch(`${base}/${service}/api${path}`,{method:body===undefined?'GET':'POST',headers:{'content-type':'application/json',authorization:`Bearer ${token??''}`},body:body===undefined?undefined:JSON.stringify(body)});const text=await response.text();let data;try{data=JSON.parse(text);}catch{data={text};}return {status:response.status,data};}
 const login=async username=>{const result=await call('applications','/auth/login','',{username,password:'Local-demo-2026!'});assert.equal(result.status,200,JSON.stringify(result));return result.data.token;};
 assert.equal((await fetch(base)).status,200);

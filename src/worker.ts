@@ -13,7 +13,7 @@ if(!['bulk','urgent'].includes(priority))throw new Error('Invalid priority');
 if(process.env.WORK_KIND==='outbox'){
  while(!stopping){
   const client=await db.connect();
-  try{await client.query('BEGIN');const rows=await client.query('SELECT id,body FROM outbox WHERE published_at IS NULL ORDER BY created_at,id LIMIT 50 FOR UPDATE SKIP LOCKED');
+  try{await client.query('BEGIN');const rows=await client.query("SELECT id,body FROM outbox WHERE published_at IS NULL ORDER BY CASE WHEN body->>'eventType'='AdmitCardReady' THEN 1 ELSE 0 END,created_at,id LIMIT 50 FOR UPDATE SKIP LOCKED");
    for(const row of rows.rows){channel.publish('domain',`${service}.bulk`,Buffer.from(JSON.stringify(row.body)),{persistent:true,messageId:row.id});await channel.waitForConfirms();await client.query('UPDATE outbox SET published_at=now() WHERE id=$1',[row.id]);}
    await client.query('COMMIT');
   }catch(error){await client.query('ROLLBACK');console.error(error);}finally{client.release();}

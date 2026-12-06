@@ -9,7 +9,7 @@ export async function candidateFixture(candidateId){
  if(!/^[a-f0-9-]{36}$/.test(candidateId))throw Error('UUID candidate ID required');
  const snapshot=randomUUID(),run=randomUUID(),card=randomUUID(),publication=randomUUID(),exam='candidate-fixture-'+randomUUID();
  const photo=PNG.sync.write(new PNG({width:10,height:10,fill:true}));
- const pdf=await renderCard({id:card,candidateId,name:'Synthetic account fixture',centre:'Test centre',sitting:'1',photo,verificationUrl:`http://localhost:8080/exams/api/cards/verify/${card}`,issuedAt:new Date('2026-01-01T00:00:00Z')});
+ const pdf=await renderCard({id:card,candidateId,name:'Synthetic account fixture',centre:'Test centre',sitting:'1',photo,verificationUrl:`http://localhost:8088/exams/api/cards/verify/${card}`,issuedAt:new Date('2026-01-01T00:00:00Z')});
  const store=new S3Client({region:'us-east-1',endpoint:'http://localhost:8334',forcePathStyle:true,credentials:{accessKeyId:'pariksha',secretAccessKey:'local-development-only'}});const key=`candidate-fixture/${card}.pdf`;
  await store.send(new PutObjectCommand({Bucket:'admit-cards',Key:key,Body:pdf,ContentType:'application/pdf'}));store.destroy();
  sql('exams',`BEGIN;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {candidateFixture,sql} from './candidate-fixture.mjs';
-const base=process.env.PORTAL_URL??'http://localhost:8080';
+const base=process.env.PORTAL_URL??'http://localhost:8088';
 const suffix=Date.now().toString(36);
 async function call(service,path,token='',body){const r=await fetch(`${base}/${service}/api${path}`,{method:body===undefined?'GET':'POST',headers:{'content-type':'application/json',authorization:`Bearer ${token}`},body:body===undefined?undefined:JSON.stringify(body)});let data;try{data=await r.json();}catch{data={};}return {status:r.status,data};}
 async function register(label){const credentials={username:`candidate-${label}-${suffix}`,password:'Synthetic-test-pass-2026!',name:`Synthetic ${label}`};const r=await call('applications','/auth/candidates/register','',credentials);assert.equal(r.status,201,JSON.stringify(r));assert.equal(r.data.role,'candidate');assert.match(r.data.candidateId,/^[0-9a-f-]{36}$/);return {...r.data,credentials};}

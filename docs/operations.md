@@ -36,3 +36,7 @@ Use the README result-sweep commands. The sweep restores stopped scoring compone
 A hot cached concurrency-100 run experienced an unexplained 503-second stall and 100 request failures. A repeat passed at 897 req/s, zero failures. This outlier is retained, not treated as a valid steady-state capacity result. Production testing must include longer runs, distinct payloads, cache-cold/restart traffic, database availability, and actual deployment latency.
 
 Redis is optional for correctness. Cache keys are revision-specific and store private candidate result payloads; no direct public Redis port is exposed. Every request authenticates and checks database release eligibility before reading a cached body. The warm-cache clock-rewind test and cold Redis-outage fallback test pass. PostgreSQL remains a single failure point and the gate query remains part of per-request work.
+
+## Keeping paused card generation stopped
+
+Card services use both the cards profile and restart:no. Existing local card containers have also had their restart policy changed to no. This prevents Docker Desktop from automatically restarting old replicas. Use explicit card commands only when the user resumes that work. After an unexpected Docker restart, inspect running service names; stop card-worker/card-urgent-worker if present. Portal default is now port 8088 to avoid EnterpriseDB on 8080. Non-card outbox messages dispatch ahead of AdmitCardReady so an existing PDF notification backlog cannot starve new interactive jobs.

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {PNG} from 'pngjs';
+const base=process.env.PORTAL_URL??'http://localhost:8088',seed=Date.now().toString(36),hash=b=>createHash('sha256').update(b).digest('hex');
+async function call(path,token,body,method){const r=await fetch(base+'/scoring/api'+path,{method:method??(body===undefined?'GET':'POST'),headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let data;try{data=await r.json();}catch{data={};}return {status:r.status,data};}
+async function login(username){const r=await fetch(base+'/applications/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username,password:'Local-demo-2026!'})});assert.equal(r.status,200);return (await r.json()).token;}
+const scanner=await login('scanner'),expert=await login('expert'),finance=await login('finance');
+// Incompressible RGB data ensures more than one browser-sized upload chunk.
+const png=new PNG({width:400,height:400});let state=12345;for(let i=0;i<png.data.length;i++){state=(Math.imul(state,1664525)+1013904223)>>>0;png.data[i]=state>>>24;}const image=PNG.sync.write(png),chunks=[];for(let i=0;i<image.length;i+=262144)chunks.push(image.subarray(i,i+262144));assert.ok(chunks.length>1);
+const manifest={batchId:'upload-'+seed,hubId:'test-hub',sheets:[{examId:'upload-'+seed,sitting:'1',candidateId:'synthetic-candidate',checksum:hash(image),bytes:image.length,chunks:chunks.length}]};
+assert.equal((await call('/scans/batches',finance,manifest)).status,403);const batch=await call('/scans/batches',scanner,manifest);assert.equal(batch.status,201);const id=batch.data.sheets[0].id;
+const upload=i=>call(`/scans/sheets/${id}/chunks/${i}`,scanner,{dataBase64:chunks[i].toString('base64'),checksum:hash(chunks[i])},'PUT');assert.equal((await upload(0)).status,200);assert.equal((await call(`/scans/sheets/${id}/complete`,scanner,{})).status,409);
+const resumed=await call('/scans/batches',scanner,{...manifest,hubId:'second-hub'});assert.equal(resumed.data.sheets[0].id,id);assert.equal((await call(`/scans/sheets/${id}`,scanner)).data.chunks.length,1);assert.equal((await upload(0)).status,200);for(let i=1;i<chunks.length;i++)assert.equal((await upload(i)).status,200);
+assert.equal((await call(`/scans/sheets/${id}/complete`,scanner,{})).data.status,'ingested');assert.equal((await call('/scans/batches',scanner,manifest)).data.sheets[0].status,'ingested');
+const conflict={...manifest,sheets:[{...manifest.sheets[0],checksum:'a'.repeat(64)}]};assert.equal((await call('/scans/batches',scanner,conflict)).status,409);
+const key={examId:'key-upload-'+seed,sitting:'1',final:false,reason:'Synthetic initial key',questions:Array.from({length:150},()=>({accepted:['A'],dropped:false}))};assert.equal((await call('/keys',scanner,key)).status,403);const first=await call('/keys',expert,key);assert.equal(first.status,201);assert.equal(first.data.version,1);const second=await call('/keys',expert,{...key,reason:'Synthetic revision',questions:key.questions.map((q,i)=>i===0?{accepted:['B','C'],dropped:false}:i===1?{accepted:[],dropped:true}:q)});assert.equal(second.status,201);assert.equal(second.data.version,2);assert.notEqual(first.data.id,second.data.id);
+console.log('Staff upload smoke passed: signed role checks, interrupted/resumed multi-chunk PNG, repeat hub/batch deduplication, conflict rejection and immutable key versions.');

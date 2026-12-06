@@ -71,3 +71,13 @@ Plain board examination setup and candidate profile/photo, draft preferences/acc
 Backend build, 15 unit tests, React production build and applications-smoke passed. The new smoke covers concurrent retries, ownership, deadlines, actual PNG validation/storage, immutable submission, payment ordering and a real allocated seat. Staff/candidate regression smokes pass. Browser verified board create, profile save retaining an API-seeded photo, draft and final submit, fee display. Native file selection remains untested in browser. Layout reviewer returned ship; design documentation updated for select/checkbox controls.
 
 Remaining in this area: profile corrections, exam edits, centre-capacity UI and final cutoff/backlog protocol. Next phase: centre-capacity/allocation setup and staff upload forms. Large card generation remains paused.
+
+## Centre capacity and upload phase (6 December 2026)
+
+Centre capacities can be saved/imported, frozen with eligible applicants, and allocated through the plain portal. Added resumable PNG scan form and versioned answer-key file form with example files. Backend build and 15 unit tests pass. Capacity integration test proves role/resource/duplicate checks, two-candidate allocation and snapshot isolation after capacities are changed. Staff upload smoke proves interrupted/resumed multi-chunk PNG, duplicate hub/batch deduplication, conflicts and key versions. Browser manual capacity save/list passes; native file-picker automation hung and remains unverified.
+
+Important operational changes: portal moved to localhost:8088 because 8080 conflicts with EnterpriseDB. Docker startup restarted old card containers unexpectedly; they were stopped and their runtime policies plus Compose were changed to restart:no. Latest paused run counts: 151360 ready, 748640 queued, no failed rows (previously 28900 ready). No artifact inventory was run; full-scale recovery remains unverified. The new card notifications left an outbox backlog; an indexed priority ordering now lets allocation/payment/scoring events bypass card readiness notifications. An actual allocation passed while that backlog existed.
+
+Next: attendance/manual scan adjudication and remaining assessment workflows, followed by required ORM migrations/deployment/delivery. The final allocation cutoff/backlog protocol remains manual.
+
+Staff-upload finish review returned ship with the native-file-selection verification limit. Documenter confirmed no new design tokens or patterns; existing design files were preserved. Current card containers verified restart policy no and running false.

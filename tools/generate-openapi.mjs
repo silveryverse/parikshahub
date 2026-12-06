@@ -8,6 +8,7 @@ const candidate=object({id:string(),appliedAt:{type:'number'},preferences:array(
 const capacity=object({id:string(),district:string(),centre:string(),sitting:string(),seats:integer(),groundFloor:integer(),scribes:integer()});
 const sheet=object({examId:string(),sitting:string(),candidateId:string(),checksum:string({pattern:'^[a-f0-9]{64}$'}),bytes:{...integer(1),maximum:16777216},chunks:{...integer(1),maximum:64}});
 const schemas={
+ CentreBatch:object({capacities:array(capacity,1,10000)}),CentreSnapshot:object({examId:string()}),
  Examination:object({id:string(),title:string(),opensAt:timestamp,closesAt:timestamp,districts:array(string(),3,100)}),CandidateProfile:object({name:string({maxLength:100}),dateOfBirth:date,photoBase64:string({format:'byte',maxLength:400000})},['name','dateOfBirth']),CandidateApplication:object({examId:string(),preferences:array(string(),3,3),groundFloor:boolean,scribe:boolean}),EligibleSnapshot:object({examId:string(),capacities:array(capacity,1,10000)}),
  CandidateLogin:object({username:string({minLength:3,maxLength:80}),password:string({minLength:12,maxLength:128})}),CandidateRegister:object({username:string({minLength:3,maxLength:80}),password:string({minLength:12,maxLength:128}),name:string({minLength:1,maxLength:100})}),CandidateExam:object({examId:string({minLength:1,maxLength:100})}),
  Error:object({error:string()},[]),FeeInput:object({candidateId:string({maxLength:100}),examId:string({maxLength:100})}),PayInput:object({timeout:boolean},[]),
@@ -23,6 +24,7 @@ const schemas={
  SimulatorCohort:object({examId:string(),count:{...integer(9),maximum:300000}}),GatewayCharge:object({id:uuid,amount:{type:'integer',enum:[50000]},timeout:boolean},['id','amount']),GatewayCallback:object({id:uuid,delaySeconds:{...integer(),maximum:86400}}),GatewayAdvance:object({seconds:{...integer(),maximum:86400}})
 };
 const body={
+ '/api/allocation/centres/{examId}':'CentreBatch','/api/allocation/centre-snapshots':'CentreSnapshot',
  '/api/examinations':'Examination','/api/candidate/profile':'CandidateProfile','/api/candidate/applications':'CandidateApplication','/api/allocation/eligible-snapshots':'EligibleSnapshot',
  '/api/auth/candidates/register':'CandidateRegister','/api/auth/candidates/login':'CandidateLogin','/api/candidate/fees':'CandidateExam','/api/candidate/result-access':'CandidateExam',
  '/api/fees':'FeeInput','/api/fees/{id}/pay':'PayInput','/api/payments/callback':'PaymentCallback',
@@ -52,7 +54,7 @@ const sources=[['applications.ts',3001,'Applications'],['candidate-auth.ts',3001
 const paths={};let count=0;
 for(const [file,port,tag] of sources){const source=fs.readFileSync('src/'+file,'utf8');for(const match of source.matchAll(/\.(get|post|put)\('([^']+)'/g)){
  const method=match[1],path=(port===3010?'':file==='candidate-auth.ts'?'/api/auth/candidates':'/api')+match[2].replace(/:([A-Za-z]+)/g,'{$1}');
- const success=method==='post'&&['/api/examinations','/api/allocation/eligible-snapshots','/api/candidate/fees','/api/auth/candidates/register','/api/fees','/api/allocation/snapshots','/api/allocation/uploads','/api/scans/batches','/api/keys','/api/simulator/scoring-cohort'].includes(path)?'201':method==='post'&&['/api/allocation/runs','/api/scoring/runs','/api/publications','/api/cards/runs/{runId}'].includes(path)?'202':'200';
+ const success=method==='post'&&['/api/allocation/centre-snapshots','/api/examinations','/api/allocation/eligible-snapshots','/api/candidate/fees','/api/auth/candidates/register','/api/fees','/api/allocation/snapshots','/api/allocation/uploads','/api/scans/batches','/api/keys','/api/simulator/scoring-cohort'].includes(path)?'201':method==='post'&&['/api/allocation/runs','/api/scoring/runs','/api/publications','/api/cards/runs/{runId}'].includes(path)?'202':'200';
  const operation={tags:[tag],summary:method.toUpperCase()+' '+path,description:descriptions[path] ?? 'Development interface; see source and README for lifecycle constraints.',operationId:tag.toLowerCase()+method+path.replace(/[^a-zA-Z0-9]/g,''),security:[{[port===3010?'GatewayBearer':'OperatorBearer']:[]}],responses:{[success]:{description:'Success',content:{'application/json':{schema:{type:'object',additionalProperties:true,description:'Response fields mirror the documented service state; additive fields are allowed.'}}}},'400':{description:'Invalid request'},'401':{description:'Invalid/missing credentials'},'403':{description:'Role does not permit this operation'},'404':{description:'Not found or not released'},'409':{description:'Conflict, incomplete or invalid state'},'500':{description:'Unexpected server error'}}};
  const parameters=[...path.matchAll(/\{([^}]+)\}/g)].map(m=>({name:m[1],in:'path',required:true,schema:m[1]==='index'?integer():['id','runId'].includes(m[1])?uuid:string()}));
  if(path.endsWith('/assignments'))parameters.push({name:'after',in:'query',required:false,schema:string(),description:'Exclusive candidate-ID cursor; maximum 2000 rows'});

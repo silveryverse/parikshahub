@@ -9,7 +9,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Portal: [localhost:8080](http://localhost:8080). Local usernames: `board`, `finance`, `scanner`, `expert`; password: `Local-demo-2026!`. See [portal setup and limitations](docs/portal.md). APIs: applications `3001`, exams/cards `3002`, scans/scoring `3003`, publication/results `3004`; gateway simulator `3010`. Health: `/health/ready`. RabbitMQ console: `http://localhost:15672`, development credentials `pariksha / local`. S3-compatible SeaweedFS runs on port `8333`; PDFs use the dedicated card store on `8334`, persisted under `data/card-objectstore`.
+Portal: [localhost:8088](http://localhost:8088). Local usernames: `board`, `finance`, `scanner`, `expert`; password: `Local-demo-2026!`. See [portal setup and limitations](docs/portal.md). APIs: applications `3001`, exams/cards `3002`, scans/scoring `3003`, publication/results `3004`; gateway simulator `3010`. Health: `/health/ready`. RabbitMQ console: `http://localhost:15672`, development credentials `pariksha / local`. S3-compatible SeaweedFS runs on port `8333`; PDFs use the dedicated card store on `8334`, persisted under `data/card-objectstore`.
 
 All data is synthetic. Operator APIs use `Authorization: Bearer local-demo-token`. Gateway simulator uses `local-gateway-secret`. Candidate result tokens are issued by the operator's `/api/result-access` endpoint and restricted to one exam/candidate for one hour. These are development credentials, not production authentication.
 

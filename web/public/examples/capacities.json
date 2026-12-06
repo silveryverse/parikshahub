@@ -1,0 +1,11 @@
+[
+  {
+    "id": "centre-1-sitting-1",
+    "district": "North",
+    "centre": "Example centre",
+    "sitting": "1",
+    "seats": 100,
+    "groundFloor": 10,
+    "scribes": 10
+  }
+]

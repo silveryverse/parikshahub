@@ -1,3 +1,7 @@
+CREATE TABLE IF NOT EXISTS centre_capacities (
+ exam_id text NOT NULL,capacity_id text NOT NULL,body jsonb NOT NULL,updated_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(exam_id,capacity_id)
+);
 CREATE TABLE IF NOT EXISTS examination_catalog (
  id text PRIMARY KEY, title text NOT NULL, opens_at timestamptz NOT NULL, closes_at timestamptz NOT NULL,
  districts jsonb NOT NULL, CHECK(closes_at>opens_at)
