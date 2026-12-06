@@ -1,6 +1,6 @@
 # ParikshaHub
 
-Recruitment exam platform for the Algohire assessment. Backend implementation is in progress; there is no frontend or public deployment yet.
+Recruitment exam platform for the Algohire assessment. Backend workflows and a plain React staff portal run locally. Candidate registration/sign-in and public deployment remain in progress.
 
 ## Start locally
 
@@ -9,11 +9,11 @@ docker compose up --build -d
 docker compose ps
 ```
 
-APIs: applications `3001`, exams/cards `3002`, scans/scoring `3003`, publication/results `3004`; gateway simulator `3010`. Health: `/health/ready`. RabbitMQ console: `http://localhost:15672`, development credentials `pariksha / local`. S3-compatible SeaweedFS runs on port `8333`; PDFs use the dedicated card store on `8334`, persisted under `data/card-objectstore`.
+Portal: [localhost:8080](http://localhost:8080). Local usernames: `board`, `finance`, `scanner`, `expert`; password: `Local-demo-2026!`. See [portal setup and limitations](docs/portal.md). APIs: applications `3001`, exams/cards `3002`, scans/scoring `3003`, publication/results `3004`; gateway simulator `3010`. Health: `/health/ready`. RabbitMQ console: `http://localhost:15672`, development credentials `pariksha / local`. S3-compatible SeaweedFS runs on port `8333`; PDFs use the dedicated card store on `8334`, persisted under `data/card-objectstore`.
 
 All data is synthetic. Operator APIs use `Authorization: Bearer local-demo-token`. Gateway simulator uses `local-gateway-secret`. Candidate result tokens are issued by the operator's `/api/result-access` endpoint and restricted to one exam/candidate for one hour. These are development credentials, not production authentication.
 
-Compose runs four service APIs, independent workers, PostgreSQL, RabbitMQ, Redis, S3 and the gateway simulator. APIs apply the idempotent SQL bootstrap on startup. The tools profile creates small scenario fixtures using Docker only; a polished user demo and role-login UI remain pending.
+Compose runs the portal, four service APIs, independent workers, PostgreSQL, RabbitMQ, Redis, S3 and the gateway simulator. APIs apply the idempotent SQL bootstrap on startup. The tools profile creates small scenario fixtures using Docker only. Card generation workers are excluded from default startup; the large run stays paused.
 
 ## Checks and scenarios
 

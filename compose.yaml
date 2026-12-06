@@ -49,6 +49,8 @@ services:
       SERVICE_NAME: applications
       DATABASE_URL: postgres://pariksha:local@postgres:5432/applications
       BROKER_URL: amqp://pariksha:local@rabbitmq
+      ENABLE_DEMO_LOGIN: 'true'
+      SESSION_SECRET: ${SESSION_SECRET:-local-only-change-before-deployment}
     ports: ['3001:3000']
     depends_on: &dependencies
       postgres: {condition: service_healthy}
@@ -81,6 +83,17 @@ services:
       SERVICE_NAME: publication
       DATABASE_URL: postgres://pariksha:local@postgres:5432/publication
       ENABLE_PUBLICATION_CLOCK: 'true'
+  portal:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports: ['8080:80']
+    restart: unless-stopped
+    depends_on:
+      applications: {condition: service_healthy}
+      exams: {condition: service_healthy}
+      scoring: {condition: service_healthy}
+      publication: {condition: service_healthy}
   applications-worker: &worker
     build: .
     restart: unless-stopped

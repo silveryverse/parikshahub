@@ -1,3 +1,4 @@
+import {staffGuard} from './staff-auth.js';
 import { resultBody,cacheStatus,clearLocalResultCache } from './result-cache.js';
 import {Router} from 'express';
 import {randomUUID,createHash} from 'node:crypto';
@@ -19,7 +20,7 @@ publications.get('/results/:examId/:candidateId',async(req,res)=>{
  const current={...rows.rows[0],body};const previous=rows.rows[1]&&previousBody?{...rows.rows[1],body:previousBody}:null;
  res.json({...current,previous:previous?{revision:previous.revision,rawQuarters:previous.body.rawQuarters,normalised:previous.body.normalised,rank:previous.body.rank}:null,changes:previous?body.questionQuarters.map((value:number,index:number)=>({question:index+1,before:previous.body.questionQuarters[index],after:value})).filter((x:{before:number;after:number})=>x.before!==x.after):[]});
 });
-publications.use((req,res,next)=>{if(req.headers.authorization!==`Bearer ${process.env.DEMO_TOKEN ?? 'local-demo-token'}`){res.sendStatus(401);return;}next();});
+publications.use(staffGuard);
 publications.get('/result-cache/status',(_req,res)=>res.json(cacheStatus()));
 publications.post('/result-cache/clear',(_req,res)=>{clearLocalResultCache();res.json({cleared:true});});
 publications.post('/result-access',async(req,res)=>{const input=z.object({examId:z.string().min(1),candidateId:z.string().min(1)}).parse(req.body);res.json({token:resultToken(input.examId,input.candidateId),expiresInSeconds:3600});});

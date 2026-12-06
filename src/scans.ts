@@ -1,3 +1,4 @@
+import {staffGuard} from './staff-auth.js';
 import {Router} from 'express';
 import {z} from 'zod';
 import {createHash,randomUUID} from 'node:crypto';
@@ -10,7 +11,7 @@ const hash=(bytes:Buffer|string)=>createHash('sha256').update(bytes).digest('hex
 export async function ensureScanStorage(){try{await storage.send(new CreateBucketCommand({Bucket:'answer-sheets'}));}catch(e){if(!['BucketAlreadyOwnedByYou','BucketAlreadyExists'].includes((e as Error).name))throw e;}}
 const descriptor=z.object({examId:z.string().min(1).max(100),sitting:z.string().min(1).max(100),candidateId:z.string().min(1).max(100),checksum:z.string().regex(/^[a-f0-9]{64}$/),bytes:z.number().int().min(1).max(16*1024*1024),chunks:z.number().int().min(1).max(64)});
 export const scans=Router();
-scans.use((req,res,next)=>{if(req.headers.authorization!==`Bearer ${process.env.DEMO_TOKEN ?? 'local-demo-token'}`){res.sendStatus(401);return;}next();});
+scans.use(staffGuard);
 scans.post('/scans/batches',async(req,res)=>{
  const input=z.object({batchId:z.string().min(1).max(100),hubId:z.string().min(1).max(100),sheets:z.array(descriptor).min(1).max(100)}).parse(req.body);
  input.sheets.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));

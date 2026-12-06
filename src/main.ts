@@ -1,3 +1,4 @@
+import {auth} from './staff-auth.js';
 import { publications } from './publication.js';
 import express from 'express';
 import { randomUUID } from 'node:crypto';
@@ -22,7 +23,7 @@ app.get('/health/ready',async(_req,res)=>{try{await db.query('SELECT 1');res.jso
 if(service==='exams'){app.use('/api',cards);app.use('/api',allocations);}
 if(service==='scoring'){app.use('/api',scans);app.use('/api',scoring);app.use('/api',scoringSimulator);}
 if(service==='publication')app.use('/api',publications);
-if(service==='applications') app.use('/api',payments);
+if(service==='applications'){app.use('/api/auth',auth);app.use('/api',payments);}
 app.use((error:unknown,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{console.error(error);res.status(error instanceof ZodError?400:500).json({error:error instanceof ZodError?'Invalid request':'Internal error'});});
 const server=app.listen(3000,()=>console.log(JSON.stringify({service,message:'listening',port:3000})));
 async function stop(){server.close();await messaging.connection.close();await db.end();process.exit(0);}

@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T04:07:38.272Z",
+  "title": "Design System: ParikshaHub",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "displayName": "navy",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.07309 252.04)",
+          "oklch(26% 0.07309 252.04)",
+          "oklch(38% 0.07309 252.04)",
+          "oklch(49% 0.07309 252.04)",
+          "oklch(61% 0.07309 252.04)",
+          "oklch(72% 0.07309 252.04)",
+          "oklch(84% 0.07309 252.04)",
+          "oklch(95% 0.07309 252.04)"
+        ]
+      },
+      "page": {
+        "displayName": "page",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "text": {
+        "displayName": "text",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "link": {
+        "displayName": "link",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.17635 260.93)",
+          "oklch(26% 0.17635 260.93)",
+          "oklch(38% 0.17635 260.93)",
+          "oklch(49% 0.17635 260.93)",
+          "oklch(61% 0.17635 260.93)",
+          "oklch(72% 0.17635 260.93)",
+          "oklch(84% 0.17635 260.93)",
+          "oklch(95% 0.17635 260.93)"
+        ]
+      },
+      "navigation": {
+        "displayName": "navigation",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "control": {
+        "displayName": "control",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "control-hover": {
+        "displayName": "control hover",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "control-text": {
+        "displayName": "control text",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "disabled-text": {
+        "displayName": "disabled text",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "hint": {
+        "displayName": "hint",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "input-border": {
+        "displayName": "input border",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "navigation-border": {
+        "displayName": "navigation border",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "divider": {
+        "displayName": "divider",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "focus": {
+        "displayName": "focus",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.14649 257.01)",
+          "oklch(26% 0.14649 257.01)",
+          "oklch(38% 0.14649 257.01)",
+          "oklch(49% 0.14649 257.01)",
+          "oklch(61% 0.14649 257.01)",
+          "oklch(72% 0.14649 257.01)",
+          "oklch(84% 0.14649 257.01)",
+          "oklch(95% 0.14649 257.01)"
+        ]
+      },
+      "error": {
+        "displayName": "error",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.16945 27.62)",
+          "oklch(26% 0.16945 27.62)",
+          "oklch(38% 0.16945 27.62)",
+          "oklch(49% 0.16945 27.62)",
+          "oklch(61% 0.16945 27.62)",
+          "oklch(72% 0.16945 27.62)",
+          "oklch(84% 0.16945 27.62)",
+          "oklch(95% 0.16945 27.62)"
+        ]
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Action button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Standard operation action with hover, focus and disabled states.",
+      "html": "<button class=\"ds-button\">Check fee</button>",
+      "css": ".ds-button{font:16px/1.5 Arial,Helvetica,sans-serif;border:1px solid #777;border-radius:0;padding:7px 15px;background:#eee;color:#111;cursor:pointer}.ds-button:hover{background:#ddd}.ds-button:disabled{cursor:wait;color:#555;background:#eee}.ds-button:focus-visible{outline:3px solid #205fb2;outline-offset:3px;}"
+    },
+    {
+      "name": "Labelled field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above a required text field.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-id\">Fee ID</label><input id=\"ds-id\" required></div>",
+      "css": ".ds-field{font:16px/1.5 Arial,Helvetica,sans-serif;max-width:480px;margin-bottom:14px;color:#171717}.ds-field label{display:block;font-weight:bold;margin-bottom:4px}.ds-field input{box-sizing:border-box;width:100%;padding:7px 8px;border:1px solid #777;border-radius:0;background:white;font:inherit}.ds-field input:focus-visible{outline:3px solid #205fb2;outline-offset:3px;}"
+    },
+    {
+      "name": "Main navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Wrapping underlined links with current-page emphasis.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"#home\" aria-current=\"page\">Home</a><a href=\"#fees\">Fees</a></nav>",
+      "css": ".ds-nav{font:16px/1.5 Arial,Helvetica,sans-serif;padding:10px 24px;border-bottom:1px solid #999;display:flex;flex-wrap:wrap;gap:8px 24px;background:#f3f3f3}.ds-nav a{color:#0645ad;text-underline-offset:3px}.ds-nav a[aria-current=page]{font-weight:bold;color:#17385b}.ds-nav a:focus-visible{outline:3px solid #205fb2;outline-offset:3px;}@media(max-width:600px){.ds-nav{padding:10px 16px;gap:10px 18px}}"
+    },
+    {
+      "name": "Records table",
+      "kind": "custom",
+      "refersTo": "table-heading",
+      "description": "Bordered table in a focusable scroll region.",
+      "html": "<div class=\"ds-records\" tabindex=\"0\" role=\"region\" aria-label=\"Records\"><table><thead><tr><th>Fee ID</th><th>Status</th></tr></thead><tbody><tr><td>Example</td><td>Pending</td></tr></tbody></table></div>",
+      "css": ".ds-records{font:16px/1.5 Arial,Helvetica,sans-serif;max-width:100%;overflow:auto;color:#171717}.ds-records table{border-collapse:collapse;width:100%;min-width:600px;margin:12px 0}.ds-records th,.ds-records td{border:1px solid #aaa;padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.ds-records th{background:#eee}.ds-records td{font-variant-numeric:tabular-nums}.ds-records:focus-visible{outline:3px solid #205fb2;outline-offset:3px;}@media(max-width:600px){.ds-records th,.ds-records td{padding:7px}}"
+    },
+    {
+      "name": "Task error",
+      "kind": "custom",
+      "description": "Explicit error text beneath its operation.",
+      "html": "<p class=\"ds-error\" role=\"alert\">Request failed. Try again.</p>",
+      "css": ".ds-error{font:16px/1.5 Arial,Helvetica,sans-serif;color:#9d1515;font-weight:bold;margin:16px 0;max-width:75ch}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Examination Office",
+    "overview": "A plain, compact staff portal following the user's classic government website brief. Clear headings, text navigation, labelled forms and bordered tables make examination operations easy to locate and read.",
+    "keyCharacteristics": [
+      "White page with navy headings.",
+      "Underlined blue links and square grey controls.",
+      "Flat, compact forms and tables.",
+      "Visible keyboard focus and task-local errors."
+    ],
+    "rules": [],
+    "dos": [
+      "Do use labelled forms, text links and bordered tables.",
+      "Do preserve visible keyboard focus and readable task-local errors.",
+      "Do keep navigation and forms usable on narrow screens."
+    ],
+    "donts": [
+      "Don't introduce decorative dashboards, cards, icons or marketing copy.",
+      "Don't add motion, gradients, shadows, imagery or custom fonts.",
+      "Don't replace backend responses with invented success data."
+    ]
+  }
+}

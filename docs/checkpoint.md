@@ -45,3 +45,11 @@ After full-scale card verification: run mandatory scenarios 1/2/4/7/10 together,
 
 The large generation run remains paused. New small scenario-4 tests use run-scoped workers and do not consume that backlog. Default Compose startup excludes card workers; they require an explicit service or cards profile.
 
+
+## Staff portal completed (6 December 2026)
+
+The plain React/Vite portal runs at http://localhost:8080. Staff accounts board, finance, scanner and expert use the local-only password Local-demo-2026!. Signed one-hour sessions and backend role checks cover the existing operations. See docs/portal.md for configuration, scope and production limitations. Candidate accounts and setup/upload editors remain pending.
+
+Validation: backend TypeScript build and all 12 unit tests passed; the portal production Docker build passed; portal smoke verified four logins, wrong-password/tampered-token rejection, cross-service access restrictions, and fee creation/read. Browser verified finance sign-in and a real fee response. Desktop/mobile fee-state review returned ship after amount was formatted as INR. Card workers remained absent from running services. No bulk card work was resumed.
+
+Next: candidate registration and own-record access, followed by setup/upload forms and the remaining assessment workflows.

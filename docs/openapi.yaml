@@ -37,6 +37,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -83,6 +85,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -119,6 +123,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -159,6 +165,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -207,6 +215,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -247,6 +257,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -285,6 +297,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -323,6 +337,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -376,6 +392,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -416,6 +434,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -463,6 +483,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -501,6 +523,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -541,6 +565,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -578,6 +604,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -618,6 +646,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -663,6 +693,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -703,6 +735,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -743,6 +777,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -782,6 +818,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -822,6 +860,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -860,6 +900,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -900,6 +942,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -953,6 +997,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -993,6 +1039,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1025,6 +1073,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1063,6 +1113,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1101,6 +1153,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1141,6 +1195,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1179,6 +1235,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1219,6 +1277,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1259,6 +1319,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1297,6 +1359,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1342,6 +1406,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1374,6 +1440,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1406,6 +1474,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1444,6 +1514,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1482,6 +1554,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1522,6 +1596,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1569,6 +1645,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1609,6 +1687,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1649,6 +1729,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1687,6 +1769,8 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
@@ -1725,12 +1809,69 @@
           "description": "Invalid request"
         "401":
           "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
         "404":
           "description": "Not found or not released"
         "409":
           "description": "Conflict, incomplete or invalid state"
         "500":
           "description": "Unexpected server error"
+  "/api/auth/login":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "post":
+      "summary": "Staff sign-in"
+      "security": []
+      "description": "Returns a one-hour signed staff session. Roles are board, finance, scanner and expert. Local demo accounts require ENABLE_DEMO_LOGIN=true and are disabled in production."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "username":
+                  "type": "string"
+                  "maxLength": 100
+                "password":
+                  "type": "string"
+                  "maxLength": 200
+              "required":
+                - "username"
+                - "password"
+      "responses":
+        "200":
+          "description": "Signed session"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "token":
+                    "type": "string"
+                  "username":
+                    "type": "string"
+                  "role":
+                    "type": "string"
+                    "enum":
+                      - "board"
+                      - "finance"
+                      - "scanner"
+                      - "expert"
+                  "expiresInSeconds":
+                    "type": "integer"
+                    "minimum": 1
+                "required":
+                  - "token"
+                  - "username"
+                  - "role"
+                  - "expiresInSeconds"
+        "401":
+          "description": "Incorrect credentials"
+        "429":
+          "description": "Too many attempts; retry after one minute"
   "/health/live":
     "get":
       "summary": "/health/live"
@@ -1745,7 +1886,7 @@
     "OperatorBearer":
       "type": "http"
       "scheme": "bearer"
-      "description": "local-demo-token in local setup"
+      "description": "Signed staff token from /api/auth/login, with server-enforced role access. Legacy local-demo-token is development-only."
     "GatewayBearer":
       "type": "http"
       "scheme": "bearer"
