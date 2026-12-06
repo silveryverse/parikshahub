@@ -1,6 +1,6 @@
 # ParikshaHub
 
-Recruitment exam platform for the Algohire assessment. Backend workflows and a plain React staff portal run locally. Candidate registration/sign-in and own-record access are available. Examination application submission and public deployment remain in progress.
+Recruitment exam platform for the Algohire assessment. Backend workflows and a plain React staff portal run locally. Candidate registration/sign-in and own-record access are available. Candidate profiles, photographs and examination application submission are available. Public deployment remains in progress.
 
 ## Start locally
 

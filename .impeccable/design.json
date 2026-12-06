@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T04:07:38.272Z",
+  "generatedAt": "2026-12-06T05:25:52.410Z",
   "title": "Design System: ParikshaHub",
   "extensions": {
     "colorMeta": {
@@ -263,11 +263,26 @@
       "description": "Explicit error text beneath its operation.",
       "html": "<p class=\"ds-error\" role=\"alert\">Request failed. Try again.</p>",
       "css": ".ds-error{font:16px/1.5 Arial,Helvetica,sans-serif;color:#9d1515;font-weight:bold;margin:16px 0;max-width:75ch}"
+    },
+    {
+      "name": "Labelled select",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Native selection control matching text inputs.",
+      "html": "<div class=\"ds-select-field\"><label for=\"ds-district\">District preference 1</label><select id=\"ds-district\" required><option value=\"\">Select a district</option><option>Example district</option></select></div>",
+      "css": ".ds-select-field{font:16px/1.5 Arial,Helvetica,sans-serif;max-width:480px;margin-bottom:14px;color:#171717}.ds-select-field label{display:block;font-weight:bold;margin-bottom:4px}.ds-select-field select{box-sizing:border-box;width:100%;padding:7px 8px;border:1px solid #777;border-radius:0;background:white;font:inherit}.ds-select-field select:focus-visible{outline:3px solid #205fb2;outline-offset:3px}"
+    },
+    {
+      "name": "Checkbox option",
+      "kind": "input",
+      "description": "Native checkbox beside a bold accessibility-option label.",
+      "html": "<label class=\"ds-checkbox-label\"><input class=\"ds-checkbox\" type=\"checkbox\"> Ground-floor seating required</label>",
+      "css": ".ds-checkbox-label{display:block;font:700 16px/1.5 Arial,Helvetica,sans-serif;margin-bottom:4px;color:#171717}.ds-checkbox{width:auto;margin:0 6px 0 0;padding:7px 8px;border:1px solid #777;border-radius:0;background:white;font:inherit}.ds-checkbox:focus-visible{outline:3px solid #205fb2;outline-offset:3px}"
     }
   ],
   "narrative": {
     "northStar": "The Examination Office",
-    "overview": "A plain, compact staff portal following the user's classic government website brief. Clear headings, text navigation, labelled forms and bordered tables make examination operations easy to locate and read.",
+    "overview": "A plain, compact examination portal following the user's classic government website brief. Clear headings, text navigation, labelled forms and bordered tables make examination operations easy to locate and read.",
     "keyCharacteristics": [
       "White page with navy headings.",
       "Underlined blue links and square grey controls.",

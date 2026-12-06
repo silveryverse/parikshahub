@@ -1,6 +1,6 @@
 ---
 name: ParikshaHub
-description: Plain examination administration portal for staff.
+description: Plain examination administration portal for staff and candidates.
 colors:
   navy: "#17385b"
   page: "#fff"
@@ -79,7 +79,7 @@ components:
 
 **Creative North Star: "The Examination Office"**
 
-A plain, compact staff portal following the user's classic government website brief. Clear headings, text navigation, labelled forms and bordered tables make examination operations easy to locate and read.
+A plain, compact examination portal following the user's classic government website brief. Clear headings, text navigation, labelled forms and bordered tables make examination operations easy to locate and read.
 
 **Key Characteristics:**
 - White page with navy headings.
@@ -113,7 +113,7 @@ Inputs and buttons have square corners and thin grey borders. Tables collapse th
 
 **Buttons:** Standard grey action buttons with body typography. Hover darkens the fill. Busy actions disable their button, show waiting text and use a waiting cursor.
 
-**Fields:** Bold labels sit above full-width inputs. Hints sit below with a small gap. Required fields use native validation. Inputs retain native browser behaviors.
+**Fields:** Bold labels sit above full-width inputs and selects. Hints sit below with a small gap. Required fields use native validation. Text, date, local date/time and file inputs retain native browser behaviors. Selects share the input border, fill, square corners, padding and focus outline. Native checkboxes use automatic width and a 6px right margin beside their labels. Application form subheadings have a 22px top margin.
 
 **Navigation:** Underlined links wrap across lines. The current page is bold navy and carries `aria-current`. A skip link becomes visible on keyboard focus.
 
@@ -121,7 +121,7 @@ Inputs and buttons have square corners and thin grey borders. Tables collapse th
 
 **Feedback:** Task errors use bold red text and alert semantics. Responses appear below their operation in a status region and show actual backend values.
 
-All links, buttons, inputs and scrollable record regions receive a 3px blue focus outline with 3px offset on keyboard focus.
+All links, buttons, inputs, selects and scrollable record regions receive a 3px blue focus outline with 3px offset on keyboard focus.
 
 ## Do's and Don'ts
 

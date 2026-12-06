@@ -1,4 +1,5 @@
 import { processPublication } from './publication.js';
+import {projectApplication} from './application-projection.js';
 import { exportPublication } from './publication-export.js';
 import { db,migrate,service } from './db.js';
 import { broker } from './broker.js';
@@ -27,7 +28,7 @@ if(process.env.WORK_KIND==='outbox'){
   if(parsed.eventType==='AdmitCardReady'&&service!=='publication'){channel.ack(message);return;}
   const client=await db.connect();
   try{await client.query('BEGIN');const inserted=await client.query('INSERT INTO inbox(consumer,event_id) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING event_id',[`${service}.${priority}`,parsed.eventId]);
-   if(inserted.rowCount){if(service==='publication')await processPublication(client,parsed);if(service==='scoring')await exportPublication(client,parsed);if(service==='scoring')await processScoring(client,parsed);if(service==='exams')await processAllocation(client,parsed);await client.query('INSERT INTO event_history(event_id,body) VALUES($1,$2) ON CONFLICT DO NOTHING',[parsed.eventId,parsed]);}
+   if(inserted.rowCount){if(service==='exams')await projectApplication(client,parsed);if(service==='publication')await processPublication(client,parsed);if(service==='scoring')await exportPublication(client,parsed);if(service==='scoring')await processScoring(client,parsed);if(service==='exams')await processAllocation(client,parsed);await client.query('INSERT INTO event_history(event_id,body) VALUES($1,$2) ON CONFLICT DO NOTHING',[parsed.eventId,parsed]);}
    await client.query('COMMIT');channel.ack(message);
   }catch(error){await client.query('ROLLBACK');console.error(error);channel.nack(message,false,false);}finally{client.release();}
  });

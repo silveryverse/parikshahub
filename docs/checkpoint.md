@@ -63,3 +63,11 @@ Validation: backend build and 13 unit tests passed, React production build passe
 No bulk card workers were started. Next: examination application/profile workflow and staff setup/upload editors. Password recovery, email/phone verification, existing candidate identity linking and public deployment remain pending.
 
 Candidate desktop/mobile finish review: ship. Documentation comparison confirmed the existing design tokens and components were preserved; no design-system changes.
+
+## Profile and application phase completed (6 December 2026)
+
+Plain board examination setup and candidate profile/photo, draft preferences/accessibility, review and final submission are implemented. Submission locks profile/application edits, creates one fee and emits an outbox event atomically. The exams worker joins submission and fee events in either order, projects card profiles, and supplies board-owned eligible snapshots to the allocation engine. No card workers start automatically.
+
+Backend build, 15 unit tests, React production build and applications-smoke passed. The new smoke covers concurrent retries, ownership, deadlines, actual PNG validation/storage, immutable submission, payment ordering and a real allocated seat. Staff/candidate regression smokes pass. Browser verified board create, profile save retaining an API-seeded photo, draft and final submit, fee display. Native file selection remains untested in browser. Layout reviewer returned ship; design documentation updated for select/checkbox controls.
+
+Remaining in this area: profile corrections, exam edits, centre-capacity UI and final cutoff/backlog protocol. Next phase: centre-capacity/allocation setup and staff upload forms. Large card generation remains paused.

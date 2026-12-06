@@ -45,3 +45,7 @@ PublicationPrepared v1 (publication -> generic consumers): payload {examId,revis
 CARD_RUN_ID optionally restricts a card worker to one allocation run. The partial queue index includes run ID so a small test need not scan or consume unrelated backlog. Scenario-4 uses this facility for its own temporary fault/recovery workers. It does not restart global bulk workers.
 
 AdmitCardReady is retained by publication for notification/read-model work. Applications, exams and scoring consumers acknowledge this event without storing redundant inbox/history copies because they have no handler or side effect for it. The exams outbox and card records remain authoritative. Other event types keep their existing inbox/history processing; infrastructure probes still fan out to all services.
+
+## ApplicationSubmitted (v1)
+
+Emitted in the applications transaction that freezes a submitted draft and creates its fee obligation. Aggregate ID is the application UUID; payload has candidateId, examId, closesAt, appliedAt (server submission milliseconds), three preferences, groundFloor, scribe and immutable profile (name, date_of_birth, photo_key, version). Retries do not emit again. Exams owns the eligible_applicants/card_profiles projections; FeeSettled may arrive first or later. Its existing inbox transaction deduplicates each event. Only submitted, settled-by-closing records enter an eligible snapshot. This event does not itself start allocation or card workers.

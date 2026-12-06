@@ -2,7 +2,7 @@
 "info":
   "title": "ParikshaHub development APIs"
   "version": "0.1.0"
-  "description": "Implemented interfaces only. Operator tokens and simulator controls are development facilities. Candidate accounts are supported; examination application submission, departments, refunds and notifications remain pending."
+  "description": "Implemented interfaces only. Operator tokens and simulator controls are development facilities. Candidate accounts are supported; examination applications are supported; departments, refunds and notifications remain pending."
 "servers":
   -
     "url": "http://localhost:3001"
@@ -13,6 +13,289 @@
   -
     "url": "http://localhost:3004"
 "paths":
+  "/api/examinations":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "get":
+      "tags":
+        - "Applications"
+      "summary": "GET /api/examinations"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "applicationsgetapiexaminations"
+      "security": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+    "post":
+      "tags":
+        - "Applications"
+      "summary": "POST /api/examinations"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "applicationspostapiexaminations"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/Examination"
+  "/api/candidate/profile":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "get":
+      "tags":
+        - "Applications"
+      "summary": "GET /api/candidate/profile"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "applicationsgetapicandidateprofile"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+    "post":
+      "tags":
+        - "Applications"
+      "summary": "POST /api/candidate/profile"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "applicationspostapicandidateprofile"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CandidateProfile"
+  "/api/candidate/profile/photo":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "get":
+      "tags":
+        - "Applications"
+      "summary": "GET /api/candidate/profile/photo"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "applicationsgetapicandidateprofilephoto"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Owned PNG photograph"
+          "content":
+            "image/png":
+              "schema":
+                "type": "string"
+                "format": "binary"
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+  "/api/candidate/applications":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "get":
+      "tags":
+        - "Applications"
+      "summary": "GET /api/candidate/applications"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "applicationsgetapicandidateapplications"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+    "post":
+      "tags":
+        - "Applications"
+      "summary": "POST /api/candidate/applications"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "applicationspostapicandidateapplications"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CandidateApplication"
+  "/api/candidate/applications/{id}/submit":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "post":
+      "tags":
+        - "Applications"
+      "summary": "POST /api/candidate/applications/{id}/submit"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "applicationspostapicandidateapplicationsidsubmit"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
   "/api/auth/candidates/register":
     "servers":
       -
@@ -123,12 +406,6 @@
           "description": "Conflict, incomplete or invalid state"
         "500":
           "description": "Unexpected server error"
-      "requestBody":
-        "required": true
-        "content":
-          "application/json":
-            "schema":
-              "$ref": "#/components/schemas/CandidateExam"
     "post":
       "tags":
         - "Payments"
@@ -469,6 +746,87 @@
           "schema":
             "type": "string"
             "format": "uuid"
+  "/api/allocation/eligible/{examId}":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Allocation"
+      "summary": "GET /api/allocation/eligible/{examId}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationgetapiallocationeligibleexamId"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "examId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+  "/api/allocation/eligible-snapshots":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "post":
+      "tags":
+        - "Allocation"
+      "summary": "POST /api/allocation/eligible-snapshots"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationpostapiallocationeligiblesnapshots"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/EligibleSnapshot"
   "/api/allocation/snapshots":
     "servers":
       -
@@ -2253,6 +2611,107 @@
       "scheme": "bearer"
       "description": "Signed token from /api/result-access; restricted to one exam/candidate, one-hour expiry"
   "schemas":
+    "Examination":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+        "title":
+          "type": "string"
+        "opensAt":
+          "type": "string"
+          "format": "date-time"
+        "closesAt":
+          "type": "string"
+          "format": "date-time"
+        "districts":
+          "type": "array"
+          "items":
+            "type": "string"
+          "minItems": 3
+          "maxItems": 100
+      "required":
+        - "id"
+        - "title"
+        - "opensAt"
+        - "closesAt"
+        - "districts"
+    "CandidateProfile":
+      "type": "object"
+      "properties":
+        "name":
+          "type": "string"
+          "maxLength": 100
+        "dateOfBirth":
+          "type": "string"
+          "format": "date"
+        "photoBase64":
+          "type": "string"
+          "format": "byte"
+          "maxLength": 400000
+      "required":
+        - "name"
+        - "dateOfBirth"
+    "CandidateApplication":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+        "preferences":
+          "type": "array"
+          "items":
+            "type": "string"
+          "minItems": 3
+          "maxItems": 3
+        "groundFloor":
+          "type": "boolean"
+        "scribe":
+          "type": "boolean"
+      "required":
+        - "examId"
+        - "preferences"
+        - "groundFloor"
+        - "scribe"
+    "EligibleSnapshot":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+        "capacities":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "id":
+                "type": "string"
+              "district":
+                "type": "string"
+              "centre":
+                "type": "string"
+              "sitting":
+                "type": "string"
+              "seats":
+                "type": "integer"
+                "minimum": 0
+              "groundFloor":
+                "type": "integer"
+                "minimum": 0
+              "scribes":
+                "type": "integer"
+                "minimum": 0
+            "required":
+              - "id"
+              - "district"
+              - "centre"
+              - "sitting"
+              - "seats"
+              - "groundFloor"
+              - "scribes"
+          "minItems": 1
+          "maxItems": 10000
+      "required":
+        - "examId"
+        - "capacities"
     "CandidateLogin":
       "type": "object"
       "properties":

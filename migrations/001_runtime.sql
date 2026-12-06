@@ -1,3 +1,21 @@
+CREATE TABLE IF NOT EXISTS examination_catalog (
+ id text PRIMARY KEY, title text NOT NULL, opens_at timestamptz NOT NULL, closes_at timestamptz NOT NULL,
+ districts jsonb NOT NULL, CHECK(closes_at>opens_at)
+);
+CREATE TABLE IF NOT EXISTS candidate_profiles (
+ candidate_id uuid PRIMARY KEY, name text NOT NULL, date_of_birth date NOT NULL,
+ photo_key text NOT NULL, version integer NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS exam_applications (
+ id uuid PRIMARY KEY, candidate_id uuid NOT NULL, exam_id text NOT NULL REFERENCES examination_catalog(id),
+ preferences jsonb NOT NULL, ground_floor boolean NOT NULL, scribe boolean NOT NULL,
+ status text NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','submitted')),
+ profile_snapshot jsonb, submitted_at timestamptz, UNIQUE(candidate_id,exam_id)
+);
+CREATE TABLE IF NOT EXISTS eligible_applicants (
+ exam_id text NOT NULL,candidate_id text NOT NULL, submitted jsonb, paid boolean NOT NULL DEFAULT false, paid_at timestamptz,
+ PRIMARY KEY(exam_id,candidate_id)
+);
 CREATE TABLE IF NOT EXISTS candidate_accounts (
  id uuid PRIMARY KEY, username text UNIQUE NOT NULL, name text NOT NULL,
  salt text NOT NULL, password_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
