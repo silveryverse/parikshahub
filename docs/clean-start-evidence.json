@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "date": "2026-12-06",
+  "project": "pariksha-clean-1796567733657",
+  "freshDatabaseVolumes": true,
+  "separateNetwork": true,
+  "separateCardStore": true,
+  "oneCommand": "docker compose --profile cards up --build -d",
+  "healthyServiceApis": 4,
+  "eventOutboxWorkers": 8,
+  "bulkAndUrgentCardWorkers": true,
+  "brokerCacheAndS3": true,
+  "gatewaySimulator": true,
+  "drizzleMigrationRowsPerService": 2,
+  "syntheticSubmittedPaidDemo": true,
+  "idempotentSeedRerun": true,
+  "portalHttpStatus": 200,
+  "isolatedContainersStoppedAfterCheck": true,
+  "limits": [
+    "SMS, WhatsApp and department simulators not implemented",
+    "No public deployment or walkthrough video"
+  ]
+}

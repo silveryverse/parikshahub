@@ -1,9 +1,10 @@
+import {endpoints} from './runtime.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 const docker=args=>execFileSync('docker',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 const sql=(database,q)=>docker(['compose','exec','-T','postgres','psql','-U','pariksha','-d',database,'-tAc',q]);
-async function api(port,path,body,status=200,token='local-demo-token'){const r=await fetch(`http://localhost:${port}/api${path}`,{method:body===undefined?'GET':'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});assert.equal(r.status,status,await r.clone().text());return r.headers.get('content-type')?.includes('application/json')?r.json():r.text();}
+async function api(port,path,body,status=200,token='local-demo-token'){const r=await fetch(({3001:endpoints.applications,3002:endpoints.exams,3003:endpoints.scoring,3004:endpoints.publication})[port]+'/api'+path,{method:body===undefined?'GET':'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});assert.equal(r.status,status,await r.clone().text());return r.headers.get('content-type')?.includes('application/json')?r.json():r.text();}
 const pub=(path,body,status)=>api(3004,path,body,status);
 async function eventually(check){for(let i=0;i<300;i++){if(await check())return;await new Promise(r=>setTimeout(r,200));}throw Error('Publication timed out');}
 const seed=process.argv[2] ?? Date.now().toString();assert.match(seed,/^[a-zA-Z0-9-]+$/);

@@ -13,3 +13,4 @@ RUN npm run build
 ENTRYPOINT ["node","tools/scenarios.mjs"]
 
 
+COPY web ./web

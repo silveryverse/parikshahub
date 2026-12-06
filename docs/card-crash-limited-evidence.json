@@ -1,0 +1,20 @@
+{
+  "status": "PASS limited crash recovery check; full scenario incomplete",
+  "runId": "cf7efeca-85fa-4b22-b778-2e536cdff40a",
+  "crashInjectedAt": "2026-12-06T14:58:14.455Z",
+  "crashReadyCount": 456760,
+  "verifiedReadyCount": 581592,
+  "additionalReadyAfterCrash": 124832,
+  "requestedAdditionalReady": 1000,
+  "failed": 0,
+  "queued": 318408,
+  "total": 900000,
+  "distinctCandidates": 900000,
+  "distinctReadyObjectKeys": 581592,
+  "crashCardId": "86d61d20-f885-4f92-beef-871c33904af2",
+  "crashCardStatus": "ready",
+  "verification": "Saved runner crash marker and current PostgreSQL aggregate checks",
+  "remaining": "Full 900000 completion and final five-object/PDF audit deferred",
+  "paused": true,
+  "checkedAt": "2026-12-06T15:30:46.5357416Z"
+}

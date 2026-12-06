@@ -1,7 +1,8 @@
+import {endpoints} from './runtime.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {execFileSync,spawn} from 'node:child_process';
-async function api(path,body){const r=await fetch('http://localhost:3004/api'+path,{method:body===undefined?'GET':'POST',headers:{authorization:'Bearer local-demo-token','content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});assert.equal(r.status,200,await r.clone().text());return r.json();}
+async function api(path,body){const r=await fetch(endpoints.publication+'/api'+path,{method:body===undefined?'GET':'POST',headers:{authorization:'Bearer local-demo-token','content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});assert.equal(r.status,200,await r.clone().text());return r.json();}
 const fixturePath=process.env.SWEEP_FIXTURE ?? 'tmp/publication-fixture.json';const fixture=JSON.parse(await readFile(fixturePath,'utf8'));const pub=await api('/publications/'+fixture.publicationId);fixture.token=(await api('/result-access',{examId:fixture.examId,candidateId:fixture.candidateId})).token;await writeFile(fixturePath,JSON.stringify(fixture));
 const concurrency=(process.env.SWEEP_CONCURRENCY ?? '10,25,50,100').split(',').map(Number);const results=[];let stopped=false;
 try{await api('/publication-clock',{now:pub.release_at});execFileSync('docker',['compose','stop','scoring','scoring-worker','scoring-outbox'],{stdio:'pipe'});stopped=true;

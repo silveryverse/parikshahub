@@ -7,7 +7,7 @@
     "dev": "tsx src/main.ts",
     "worker": "tsx src/worker.ts",
     "test": "tsx --test tests/*.test.ts",
-    "up": "docker compose up --build -d",
+    "up": "docker compose --profile cards up --build -d",
     "test:infra": "node tools/smoke.mjs",
     "test:publication": "node tools/scenario-12.mjs",
     "load:results": "node tools/result-sweep.mjs",
@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "amqplib": "^0.10.9",
+    "drizzle-orm": "^0.45.4",
     "express": "^5.1.0",
     "pdfkit": "^0.21.0",
     "pg": "^8.16.3",

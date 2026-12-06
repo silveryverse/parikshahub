@@ -1,51 +1,48 @@
-# Event contract conventions (draft)
+# Event and queue catalogue
 
-No events are implemented yet. Concrete schemas and routing tables will be added with each feature.
+## Envelope and delivery
 
-Every event envelope contains eventId, eventType, schemaVersion, occurredAt, correlationId, causationId, aggregateId, aggregateVersion and payload. Domain events are immutable. Sensitive fields are minimized.
+Every implemented domain event uses `{eventId,eventType,schemaVersion,occurredAt,correlationId,causationId,aggregateId,aggregateVersion,payload}`. IDs/correlation are UUIDs, occurredAt is ISO time, causationId is nullable, schemaVersion is currently exactly 1 and aggregateVersion is currently 1. This is not a claim of complete aggregate sequence/version handling. Causation/correlation propagation is present in some workflows, not universal.
 
-Producers write state and outbox rows in one transaction. Dispatchers publish persistent messages with confirms. Consumers use a unique (consumerName, eventId) inbox constraint and acknowledge after committing. Out-of-order aggregate updates are parked or ignored according to explicit event-specific rules, never arrival time alone.
+Producers commit domain state and outbox together. Dispatchers publish persistent messages through a confirm channel, wait for confirms, then mark the row published in the same database transaction. A crash after publication but before marking can redeliver. Consumers insert `(consumer,event_id)` inbox and domain changes in one transaction, then acknowledge. A crash before commit leaves the message unacknowledged and its changes rolled back.
 
-Retries use bounded exponential backoff and dead-letter queues with operator-visible failure reasons. Business validation failures are quarantined immediately. Replays rebuild projections without repeating external side effects. Additive optional fields remain compatible; incompatible shapes use a new schema version and an upcaster or parallel consumer.
+The durable `domain` topic exchange routes `<producer-service>.bulk`. Each service's `<service>.bulk` queue binds `*.bulk`; urgent queues bind `*.urgent`. All eight service queues have durable `<queue>.dead` queues through durable direct exchange `dead`. Default consumer prefetch is 10. Normal workers currently consume bulk queues; the RabbitMQ urgent queues are reserved and have no default consumer. Card urgency is implemented separately below.
 
-Planned domains: payment settlement, allocation activation, card request/activation/revocation, sheet ingestion/review, key finalisation, scoring run progress/completion, normalisation readiness, result publication and delivery receipts.
+Malformed envelopes and non-crash handler failures are negatively acknowledged to DLQ. There is no automatic DLQ redrive. Outbox errors retry the retained rows on its 500ms polling loop. Card retries use their own 1s/2s backoff and terminal state. Incompatible event schema versions are rejected, not upcast; side-by-side v2 migration is unfinished.
 
-## Implemented card events
+## Implemented events (v1)
 
-AdmitCardReady v1: aggregateId=card UUID; payload {runId,candidateId,profileVersion}. Produced by card-worker or card-urgent-worker in the transaction setting the card ready. Retrying a crashed uncommitted job cannot produce a second committed readiness event for that card. Current generic consumers record it in history.
+| Event | Producer / aggregate | Payload | Domain consumer |
+| --- | --- | --- | --- |
+| FeeSettled | Applications / fee UUID | candidateId, examId, amount, transactionId | Exams joins payment with application submission in either order. |
+| ApplicationSubmitted | Applications / application UUID | candidateId, examId, closesAt, appliedAt, preferences[3], groundFloor, scribe, profile{name,date_of_birth,photo_key,version} | Exams projects eligible applicant and immutable card profile. |
+| AllocationRequested | Exams / run UUID | snapshotId | Exams worker creates one complete deterministic plan; an existing complete run is idempotent. |
+| AllocationActivated | Exams / run UUID | examId, snapshotId, digest, candidates | Recorded domain history; no automatic card enqueue is claimed. |
+| AdmitCardReady | Exams card worker / card UUID | runId, candidateId, profileVersion | Publication retains notification/read-model history. Other services acknowledge without redundant inbox/history because they have no side effect. |
+| AdmitCardFailed | Exams card worker / card UUID | runId, candidateId, attempts, reason | Retained operator failure history; outbound human notification is unfinished. |
+| SheetIngested | Scoring API / sheet UUID | examId, sitting, candidateId, checksum, objectKey, reason:null | Scoring worker extracts the synthetic fixed-grid image into immutable responses, or creates an extraction review. |
+| SheetReviewRequired | Scoring API / sheet UUID | examId, sitting, candidateId, checksum, objectKey, reason | Corrupt evidence remains quarantined; human adjudication is unfinished. |
+| ScoringRequested | Scoring API / run UUID | {} | Scoring worker reads the owned frozen cohort/key versions, scores and recomputes population normalisation atomically. |
+| ScoringCompleted | Scoring worker / run UUID | examId, normalisationVersion | Retained history. This does not authorize publication by itself. |
+| PublicationRequested | Publication API / publication UUID | examId, runId | Scoring validates final/latest key and complete cohort, seals source exam, then exports snapshot events. |
+| PublicationRejected | Scoring / publication UUID | runId, reason | Publication rejects that preparation attempt. |
+| PublicationSnapshotChunk | Scoring / publication UUID | runId, index, rows (up to 500) | Publication retains indexed chunks, tolerating manifest/chunk reordering. |
+| PublicationSnapshotManifest | Scoring / publication UUID | runId, count, hashes | Publication validates chunk SHA hashes, completeness and unique candidates; creates immutable read rows and ready state atomically before deadline. |
+| PublicationPrepared | Publication / publication UUID | examId, revision, releaseAt | Retained history. Ready does not mean released: every candidate lookup still checks the database release clock. |
 
-AdmitCardFailed v1: aggregateId=card UUID; payload {runId,candidateId,attempts,reason}. Produced transactionally on the third failed card-generation attempt, with a card_failures row. Events flow through the exams outbox to domain exchange routing key exams.bulk. Delivery is at least once; consumer inboxes deduplicate by event ID. Failure reasons are operator data; no candidate-facing raw diagnostic endpoint exists.
+Snapshot rows contain candidateId, rawQuarters, wrong, normalised, rank, questionQuarters[150], sheetId, checksum, keyId and normalisationVersion. DOB/photo is not exported. The broker is private service infrastructure, not a public candidate interface. `InfrastructureProbe` is a test-only event used for fanout/inbox/recovery assertions.
 
-Card work itself currently uses the exams-owned PostgreSQL queue, split by priority, with SKIP LOCKED claims held through one generation transaction. Failed attempts schedule next_attempt_at (+1s, +2s), then move to failed state. This is an explicit current deviation from the eventual broker-fed worker design.
+## Card work queue and priorities
 
-## Scan events
+Card jobs are exams-owned `admit_cards` records, claimed using `FOR UPDATE SKIP LOCKED` while the generation transaction is active. Bulk workers select priority 0; the separately scalable urgent worker selects priority >0. `CARD_RUN_ID` optionally restricts either worker to one allocation run. Temporary fault-test workers always use that scope.
 
-SheetIngested v1 and SheetReviewRequired v1 are produced by the scoring API on a completed scan upload. aggregateId is sheet UUID; payload {examId,sitting,candidateId,checksum,objectKey,reason}. reason is null for a valid PNG and a diagnostic for corrupt/unreadable file bytes. Both use the standard envelope and scoring.bulk outbox route. Manifest, chunk and complete retries cannot generate another committed ingestion transition for the same logical sheet. Current consumers record events; OMR response extraction, attendance checks and scoring handlers remain pending.
+PDF keys are `<allocation-run>/<card-id>.pdf`. Upload precedes the ready metadata/event commit. A killed uncommitted worker leaves the job queued; retry overwrites the same deterministic key instead of activating duplicate versions. Object byte count, ETag and SHA-256 are retained. Public QR checks require ready status, current profile version and active allocation.
 
-## Scoring events
+Card errors record attempt history and next_attempt_at. Attempts 1 and 2 delay by 1 and 2 seconds; attempt 3 commits failed state, failure row and AdmitCardFailed. An administrator must resolve terminal failures rather than the runner hiding them. Ordinary service event handlers ignore card-ready events without side effects except publication history. The exams outbox dispatch index prioritizes non-card-ready events ahead of a large ready-notification backlog while retaining every card event durably.
 
-ScoringRequested v1: aggregateId=scoring run UUID, payload {}. Produced transactionally when a frozen cohort/run is created by the scoring API. The scoring worker reads only its own service database, writes per-sheet marks and numeric normalisation, then commits inbox, output and ScoringCompleted together. Crash recovery currently retries the entire transaction; dead-letter handling for non-crash consumer failures follows the generic worker policy.
+## Known interface limits
 
-ScoringCompleted v1: aggregateId=run UUID; payload {examId,normalisationVersion}. Produced by the scoring worker after all cohort marks and normalisation commit. It does not authorise publication: final-key, attendance, expected-sheet and release-time gates are a separate pending workflow. Current generic consumers only record this event in history.
-
-## Publication events
-
-PublicationRequested v1 (publication -> scoring): aggregateId=publication UUID; payload {examId,runId}. Operator scheduling commits this event with a numbered attempt and release timestamp.
-
-PublicationRejected v1 (scoring -> publication): same aggregateId; payload {runId,reason}. Rejected source runs never become ready.
-
-PublicationSnapshotChunk v1 (scoring -> publication): payload {runId,index,rows}. Up to 500 rows contain candidateId, rawQuarters, wrong, normalised, rank, questionQuarters[150], sheetId, checksum, keyId, normalisationVersion. No DOB/photo is exported. This is private service data, not a public broker.
-
-PublicationSnapshotManifest v1: payload {runId,count,hashes}. SHA-256 hashes cover canonical JSON of each indexed chunk. Publication stores chunks before/after manifests in either order, validates all hashes and unique candidate counts, then creates its read model atomically. Consumer inboxes deduplicate redelivery; conflicting chunks reject the attempt. The source export marker and all export outbox entries commit together.
-
-PublicationPrepared v1 (publication -> generic consumers): payload {examId,revision,releaseAt}. It means the projection is ready, NOT that candidates may see it or notifications should be sent yet. Candidate visibility is evaluated against the release gate; a release/notification scheduler is pending. Projection preparation after its deadline is rejected. Normal per-service bulk topic routes, publisher confirms and inbox deduplication apply.
-
-## Card job scope and event consumers
-
-CARD_RUN_ID optionally restricts a card worker to one allocation run. The partial queue index includes run ID so a small test need not scan or consume unrelated backlog. Scenario-4 uses this facility for its own temporary fault/recovery workers. It does not restart global bulk workers.
-
-AdmitCardReady is retained by publication for notification/read-model work. Applications, exams and scoring consumers acknowledge this event without storing redundant inbox/history copies because they have no handler or side effect for it. The exams outbox and card records remain authoritative. Other event types keep their existing inbox/history processing; infrastructure probes still fan out to all services.
-
-## ApplicationSubmitted (v1)
-
-Emitted in the applications transaction that freezes a submitted draft and creates its fee obligation. Aggregate ID is the application UUID; payload has candidateId, examId, closesAt, appliedAt (server submission milliseconds), three preferences, groundFloor, scribe and immutable profile (name, date_of_birth, photo_key, version). Retries do not emit again. Exams owns the eligible_applicants/card_profiles projections; FeeSettled may arrive first or later. Its existing inbox transaction deduplicates each event. Only submitted, settled-by-closing records enter an eligible snapshot. This event does not itself start allocation or card workers.
+- Key upload does not automatically start rescoring. The operator creates a run with the intended version IDs; the scenario runner automates that HTTP sequence.
+- Publication preparation/export is event-driven, but post-publication correction/unsealing is not implemented.
+- Result notifications, SMS/WhatsApp delivery receipts, department endpoints and signed department notifications are not implemented. No verification signature contract for an absent department API is claimed.
+- Final attendance-aware cohort decisions and exact merit rebuild from history remain unfinished. The implemented projection history is not proof of full rebuild capability.

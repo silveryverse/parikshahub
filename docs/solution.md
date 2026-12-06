@@ -1,137 +1,108 @@
-# Solution decisions
+# ParikshaHub solution
 
-## Scope and priorities
+## Scope and evidence
 
-First deliver the five minimum scenarios (1, 2, 4, 7, 10) through documented HTTP interfaces and a seeded scenario runner. Correctness under retries and process failure precedes UI polish. No scenario currently passes.
+The implementation prioritizes the assessment's minimum scenarios 1, 2, 4, 7 and 10. A plain React/Vite portal supports five roles: candidate, board, finance, scanner and expert. Four Express/TypeScript services own separate PostgreSQL databases. RabbitMQ, independent workers, transactional outboxes/inboxes, Redis and S3-compatible storage run in Docker Compose. A gateway simulator injects payment failures. The automatic demo seed submits and settles a synthetic candidate application; it does not launch bulk generation.
 
-## Derived requirements and assumptions
+The scenario matrix below distinguishes small automated tests from required-scale evidence. The full card recovery run is in progress; it must not be called passed until `docs/card-scale-evidence.json` records 900,000 ready cards and a halfway SIGKILL. Public deployment and the walkthrough video are not completed. This document does not claim the Strong or Outstanding levels.
 
-- Each exam fee is one obligation per applicant and exam. Waivers settle the obligation without a charge. Timeout means pending, never permission to create another payment intent. Gateway idempotency keys are required; local deduplication cannot prevent a remote provider charging twice.
-- Conflicting gateway observations enter reconciliation. A verified success is not downgraded by a late pending/failure observation. Refunds have separate unique business keys and reconcile ambiguous responses.
-- Interpret the schedule as six sittings (three shifts on each of two days), with capacity tracked per centre and sitting. Papers and scoring cohorts are identified explicitly by sitting. This assumption requires confirmation because the brief also refers to three papers/shifts.
-- Allocation uses an immutable eligible-applicant and capacity snapshot. Process preference rounds 1, 2 and 3, with application timestamp and applicant ID as stable ordering. Reserve accessible capacity before general allocation. Publish only a complete feasible plan; insufficient suitable seats blocks completion and produces an exception report. Exactly-one-seat applies to eligible candidates after a successful allocation, not draft applications.
-- Ground-floor and scribe requirements are explicit seat/resource constraints. A cancellation moves only affected candidates; if sufficient suitable seats do not exist, do not silently relax accessibility or displace other candidates.
-- Attendance is versioned by source sequence. Unknown attendance leaves sheets pending; absent sheets are flagged and not scored. Unreadable/corrupt sheets do not block independent scoring but block final publication until resolved or explicitly adjudicated under a recorded board decision.
-- Scan identity uses exam, sitting and candidate plus a canonical sheet identity. Hashes detect byte duplicates; conflicting scans for the same logical sheet require review rather than silently overwriting evidence.
-- Raw marks use integer quarter-points. Dropped questions award +1; any accepted option in a multiple-answer key earns +1. Normalisation uses population standard deviation across eligible scored candidates, calculated from unrounded raw marks; round half-up only at the final two-decimal output. A zero-variance cohort blocks publication pending an explicit approved policy.
-- Merit uses published two-decimal normalised marks, fewer wrong answers, then earlier date of birth. Applicant ID provides stable display ordering for otherwise exact ties; selection at a tied cutoff needs an explicit board policy. Category reservations and post preferences are unspecified and will not be invented.
-- A final scoring run fixes the cohort, final key versions for every sitting and normalisation policy. Publication requires all expected sheets reconciled and scored against those versions. A late sheet invalidates readiness; it cannot silently enter a published revision.
-- Corrections create immutable numbered revisions with reasons and per-candidate differences. Selection and card verification consult current revocation state. QR codes expose validity and minimal public verification data, never private photos or sheets.
-- Publication visibility is gated by one authoritative scheduled timestamp and a committed ready revision. No candidate result endpoint bypasses this gate. Exact visibility at every client is subject to network latency; shared server-side eligibility begins at the announced instant.
-- 900,000 SMS at 100/second takes 9,000 seconds (150 minutes). The 30-minute requirement needs at least 500 confirmed deliveries/second across channels. Prefer a higher-throughput alternative channel, use SMS within its cap, and track receipts. Exactly-once delivery cannot be guaranteed with a provider lacking idempotency and delivery lookup; the simulator will expose these capabilities and missing evidence triggers reconciliation/fallback.
-- All roles authenticate; candidate resources enforce ownership server-side. Demo data is synthetic.
+## Requirements derived and decisions
 
-## Architecture
+| Issue | Decision and consequence |
+| --- | --- |
+| Incomplete application rules | The board configures application windows and district options. Candidates save a profile/photo and three distinct preferences, then freeze a submitted application. Qualification/document verification rules are unspecified and not invented. |
+| Accessibility versus application-time ordering | Allocate candidates needing both resources first, then ground-floor, scribe and general groups; use preference rounds and application time/ID within groups. Accessibility is an explicit ordering exception. |
+| Insufficient suitable capacity | Reject the whole plan with an error; never publish a partial plan or overfill a centre. The greedy algorithm can reject some globally feasible arrangements. |
+| Repeated payment and disagreeing callbacks | One obligation per candidate/exam, one gateway idempotency key per obligation. Validate signed success/amount, lock the obligation and settle once. Reconciliation queries the independent gateway. Waiver/refund rules are not implemented. |
+| Eligibility cutoff and delayed events | Join submission and settlement events in either order. Current eligibility requires settlement by the frozen closing time. A late reconciliation is treated as late settlement because the simulator lacks an authoritative original payment timestamp. Final snapshot cutoff/backlog readiness remains a manual board responsibility. |
+| Three shifts over two days | Sittings and capacities are explicit input, not hard-coded calendar assumptions. The scale fixture uses 450 centres with six capacity slots each; actual board setup can supply another sitting schedule. |
+| Card replacement and crash after upload | Card identities/versioned object keys are stable. A successful object write is not active until its metadata and event commit. Public QR validation checks current profile and active allocation. Interrupted uncommitted jobs retry against the same key. |
+| Corrupt versus unreadable scan | Byte corruption is quarantined at ingestion. Valid PNGs outside the synthetic recognition layout produce extraction-review records. Human adjudication and attendance reconciliation remain unfinished. |
+| Marks and key changes | Keys are immutable versions; raw marks use integer quarter-points. A revised-key scoring run freezes its cohort and recomputes all shift/overall statistics. Earlier run output stays unchanged. Rescoring is explicitly requested rather than an automatic key-change saga. |
+| Normalisation precision | PostgreSQL numeric population statistics; round to two decimals at final output. A zero-variance cohort blocks completion pending an approved policy. |
+| Merit ties | Normalised marks descending, wrong answers ascending, DOB ascending. Exact ties share rank; stable candidate ordering is for display only. Category/post reservation rules are not modeled. |
+| Announced publication minute | Prepare an immutable projection before release. Check the authoritative ready/time gate on every lookup, even cache hits. Late preparation is rejected. This is server-side eligibility, not a promise of zero network latency to every client. |
+| Notifications within 30 minutes at 100 SMS/s | The numbers conflict: 900,000 SMS need at least 150 minutes. A production design needs alternate channels and receipt reconciliation. SMS/WhatsApp/department simulators and delivery are not implemented. |
+
+## Architecture and ownership
 
 ```mermaid
 flowchart LR
-  UI[React UI] --> API[Service HTTP APIs]
-  API --> A[Applications and payments]
-  API --> B[Allocation and cards]
-  API --> C[Sheets and scoring]
-  API --> D[Publication and delivery]
-  A --> MQ[RabbitMQ]
-  B --> MQ
-  C --> MQ
-  D --> MQ
-  MQ --> A
-  MQ --> B
-  MQ --> C
-  MQ --> D
-  B --> S3[SeaweedFS S3 objects]
-  C --> S3
-  D --> R[Redis cache]
+  UI[React portal] --> A[Applications API]
+  UI --> E[Exams API]
+  UI --> S[Scoring API]
+  UI --> P[Publication API]
+  A --> AP[(Applications DB)]
+  E --> EP[(Exams DB)]
+  S --> SP[(Scoring DB)]
+  P --> PP[(Publication DB)]
+  AP --> AO[Applications outbox]
+  EP --> EO[Exams outbox]
+  SP --> SO[Scoring outbox]
+  PP --> PO[Publication outbox]
+  AO & EO & SO & PO --> MQ[RabbitMQ durable queues]
+  MQ --> EW[Allocation consumer]
+  MQ --> SW[Extraction / scoring consumer]
+  MQ --> PW[Publication consumer]
+  EP --> CW[Scoped bulk / urgent card workers]
+  CW --> CS[(Card PDF S3 store)]
+  A & S --> OS[(Photo / scan S3 store)]
+  P --> R[(Redis disposable cache)]
+  A --> G[Gateway simulator + independent DB]
 ```
 
-Each service owns a separate PostgreSQL database and credentials. One local PostgreSQL container hosts them for convenience. Services never query another service's database. Workers share only their owning service's database. Read projections consume events and have their own owned tables.
+Applications owns accounts, catalog, profiles, drafts/submissions and fee obligations. Exams owns submitted/settled projections, capacities, allocation snapshots/runs and admit-card state. Scoring owns scan evidence, extraction, keys, cohorts, marks and export seals. Publication owns numbered preparation attempts, exported chunks/manifests, immutable result rows and the release clock. No service business code connects to another service's database. Verification tools may query databases to assert invariants.
+
+One local PostgreSQL container hosts the four databases. Development credentials are shared and the shared SQL baseline creates unused tables in each database; production should restrict credentials/schema surface. Each deployed process still queries only its owning database. The gateway has a separate PostgreSQL container. S3 files are outside the database; the large PDF store is persisted on the workspace drive.
 
 ## Decision records
 
-1. TypeScript npm workspace, Express, Drizzle, PostgreSQL, React/Vite: matches the mandated stack with shared contract types and explicit SQL constraints.
-2. RabbitMQ durable queues, publisher confirms and manual acknowledgements: supports independent workers and back-pressure. Transactional outbox closes the database/broker crash gap; consumer inboxes make repeated delivery safe.
-3. Separate urgent and bulk card queues with reserved urgent workers: urgent work cannot wait behind bulk jobs. Version checks stop stale jobs from activating replaced cards.
-4. PostgreSQL is authoritative; Redis accelerates disposable reads. Immutable result projections remain available when scoring stops.
-5. SeaweedFS S3 stores immutable images/PDFs under versioned keys. Database manifests track checksums, upload completion and active artifact versions.
-6. Durable run/task records and unique business keys make batch jobs resumable. Completion barriers count expected tasks and validate version coverage, not merely empty queues.
-7. Append-only domain history supports projection rebuilds. Rebuilds use recorded scoring inputs, policies and published rank snapshots; replay has no external payment or notification side effects.
+1. **Required stack:** React/Vite, Express/TypeScript, PostgreSQL with Drizzle runtime SQL migrations, Redis and RabbitMQ. Drizzle journals ordered SQL and rejects edits to already applied history. Startup migrations serialize with a session advisory lock. Existing byte-identical bootstrap versions can be adopted without schema replay; CRLF/LF equivalence is handled during this one-time adoption.
+2. **Service ownership through events:** transactional outboxes announce committed state; consumers insert inbox and domain changes in the same transaction before acknowledging. All queues/exchanges are durable and messages persistent. Publisher confirms precede outbox completion. Duplicate or interrupted delivery is safe through business keys and inbox constraints.
+3. **Independent workers:** allocation, scoring and publication consumers are separate processes. Card workers use an exams-owned PostgreSQL SKIP LOCKED work queue with separate bulk/urgent lanes. This is a deliberate broker-fed-card deviation: other required service interactions use RabbitMQ, while card job durability/claim/retry remains in PostgreSQL.
+4. **Failure handling:** card attempts back off 1s/2s before terminal failure on the third attempt, with history and an event. Invalid/non-crash RabbitMQ failures go to dead-letter queues; automatic DLQ replay is not implemented. Process crashes requeue unacknowledged messages. Allocation/scoring recovery replays whole transactions, which is correct but can be expensive.
+5. **Back-pressure:** prefetch bounds consumers; object-store operations and locked batches bound card concurrency. Non-card outbox messages dispatch ahead of card-ready notifications so bulk PDF history cannot starve a new allocation/payment/scoring request. The outbox retains the backlog durably.
+6. **Publication reads:** publication owns an immutable read model independent of scoring. A bounded local cache and Redis accelerate body lookup but never bypass ready/time/candidate checks. Redis failure falls back to SQL. Full 900,000-person event export/rebuild has not been qualified.
+7. **Authentication:** staff sessions enforce roles in every owning API. Candidate identities are generated server-side and own-record routes derive scope from signed sessions. Result-scope tokens bind candidate/exam/expiry. Local demo credentials are explicitly development-only; production requires configured accounts, secrets and TLS. Sessions are held in browser memory, not persistent storage.
+8. **Simple UI:** forms, tables and standard controls expose actual APIs. Capacity/key JSON examples and PNG upload constraints are explicit. Native file chooser automation was unreliable, so browser file selection is not claimed verified; API upload integrity/recovery is verified.
 
 ## Scenario status
 
-All scenarios 1-18: not implemented, not tested. Update individually only after automated evidence exists.
+| # | Status | Evidence or remaining work |
+| --- | --- | --- |
+| 1 | PASS | Timeout after charge, concurrent retry, signed duplicate/hour-late callbacks; one charge and settlement. Ten random sequences/320 actions also passed. |
+| 2 | PASS at 900,000 | Deterministic digest, accessibility/capacity/unique seat checks, chunked ingestion, mid-write crash and recovery. Also covered by the small runner. |
+| 3 | Not implemented | Cancelled-centre selective reallocation and notification. |
+| 4 | Small PASS; full IN PROGRESS | Required-scale run resumes its existing 900,000 jobs; final evidence must include halfway crash and full completion. No exhaustive object inventory. |
+| 5 | Partial | Profile-version revocation and reserved urgent card worker tested; candidate corrections after submission are currently locked. |
+| 6 | Partial | Candidate card status and authenticated PDF download exist; thousands of concurrent card downloads not qualified. |
+| 7 | PASS | Interrupted/resumed multi-chunk PNG, duplicate hubs/batches/chunks, conflicts and exact S3 bytes. |
+| 8 | Partial | Extraction/byte review records exist; human adjudication and cohort policy unfinished. |
+| 9 | Not implemented | Paid objections, uphold decisions and exactly-once refunds. |
+| 10 | PASS core flow | Nine sheets/three sittings; three changed answers/drop, full rescoring, new normalisation, provenance and unchanged old marks. Candidate result API exposes revision differences; automatic saga remains unfinished. |
+| 11 | PASS at 300,000 logical sheets | Mid-write SIGKILL, no partial output, restart completion, one completion event and unchanged baseline. Three shared generated source images isolate scoring rather than upload throughput. |
+| 12 | Partial | Exact release gate and lookups with scoring stopped passed. Synthetic 900,000-row read-model load passed; full end-to-end export/release at that size unverified. |
+| 13 | Not implemented | Rate-limited SMS, silent-drop detection, receipts, alternate channel and deduplication. |
+| 14 | Not implemented | Corrected revision workflow, post-publication unsealing and department retry delivery. |
+| 15 | Not implemented | Offline/out-of-order attendance reconciliation. |
+| 16 | Partial | Corrupt PNG quarantine does not block later ingestion; actual operator notification delivery unfinished. |
+| 17 | Not implemented | v1 envelope validation exists; old/new incompatible schemas side-by-side are not supported. |
+| 18 | Not implemented | Exact merit reconstruction from retained history. |
 
-## AI usage
+The ten invariants are not all claimed complete. Exam-fee idempotency, capacity, deterministic seats, logical scan deduplication, scoring provenance, release/privacy gates and QR version checks have focused evidence. Refunds, complete attendance-aware publication, corrected department selections and notification delivery do not.
 
-Codex assisted with assessment extraction, planning and initial documentation. Implementation and test evidence will be recorded as work proceeds. The author must review and be able to explain submitted code.
+## Running and verification
 
-## Current implementation deviations
+See README for one-command setup, demo logins, Docker-only tests/scenario commands and worker scaling. `--minimum` runs small failure fixtures; `--minimum --full-scale` selects the required 900,000 allocation/card paths. Fault scenarios must run sequentially against a project. Temporary card workers are scoped to their run and cleaned up. A full card run can take substantial local CPU/storage time.
 
-The initial scaffold uses a shared codebase configured as four service processes. Database migrations currently use pg and an idempotent SQL bootstrap; adopt Drizzle and versioned migration tracking before domain migrations. Local databases currently share development credentials; restrict each service to its own database before deployment. Authentication, injected time, delayed retries, domain handlers, Redis/SeaweedFS S3 integration and integration recovery tests remain unfinished. The scaffold is not evidence that any assessment scenario passes.
+`docs/scenario-results.json` records the small suite. `docs/card-scale-evidence.json`, once present with PASS, records required card-scale evidence. `docs/performance.json` retains result-load results and failures rather than only favorable samples. The tests include actual browser/API role and ownership checks, application/fee/event/allocation integration and upload recovery.
 
-## Infrastructure verification (5 December 2026)
+## Performance and operational limits
 
-All 16 Compose containers are running: four healthy APIs, eight workers and four infrastructure components. Infrastructure smoke verifies API readiness, Redis, signed S3 operations, transactional outbox delivery across service databases, duplicate inbox deduplication, and restart of a killed scoring consumer. Fixed CRLF shell initialization, RabbitMQ cookie ownership and concurrent bootstrap migration races. No business invariants or full assessment scenarios are proven by these checks.
+A synthetic 900,000-row result read model sustained 694/988/943 requests per second at 25/50/100 concurrent clients over 30 seconds, with no failures and p95 69/89/211ms, while scoring services were stopped. Around 50 concurrent clients was the observed local knee. These figures are not proof of a heterogeneous full export or an unknown first-hour burst profile. An earlier hot-cache run stalled and failed; it remains in the performance evidence.
 
+Full allocation and scoring use whole-run transactions; recovery is replay, not incremental checkpoints. Public deployment, TLS, hardened secrets/credentials, all-role department access and comprehensive trace propagation remain unfinished. Request correlation headers exist, but causation and correlation are not propagated uniformly through every workflow. Card status/QR are served by exams and do not yet have independent rebuildable read services. SQL migration rollback is not automated. The final application cutoff/backlog protocol is manual.
 
-## Payment verification update
+## AI use and validation
 
-Scenario 1 timeout/duplicate/hour-late flow passed against Docker twice using seeds independent-v1 and independent-v2. Provider owns a separate database and application uses HTTP only. A direct database assertion for independent-v1 found exactly one FeeSettled outbox event after both callbacks and reconciliation. The test clock persists in the gateway database; callback delivery is explicitly triggered by the runner. HMAC rejects unsigned callbacks. This does not establish the other money invariants: waiver/refund flows and candidate access control remain pending. Scenarios 2-18 are still unimplemented.
-
-## Allocation engine progress
-
-`npm run build && node --max-old-space-size=4096 tools/allocation-scale.mjs` exercises the allocation engine on 900,000 applicants and 450 centres across six sittings. Measured on this development machine: first run 4,233 ms, reversed-input rerun 2,678 ms; identical SHA-256 digest d24cfe2e305b3222d10d1d6c01f1198960892ac73afc552a9fbd276f62881198. This is an in-memory algorithm measurement, not database/queue end-to-end throughput.
-
-Policy: reserve capacity for candidates needing both ground-floor and scribe resources, then ground-floor, then scribe, then general candidates. Within each group allocate preference rounds 1-3 in application-time/ID order. Capacity IDs provide stable centre/sitting choice. Accessibility priority is an explicit exception to general application-time order. Scribe counts represent available compatible resources within a centre/sitting; individual scribe identities are not modeled.
-
-The greedy policy conservatively rejects incomplete plans, including cases that might be feasible after exchanging earlier choices. It does not prove global feasibility and must not be described as a general matching solver. No partial plan is returned on failure. Duplicate input identities and malformed capacities are rejected. Database persistence, immutable snapshots, queued execution and atomic active-plan replacement are still pending; scenario 2 is not yet complete.
-
-Six unit tests currently pass, including 100 seeded random demand cases. These algorithm tests do not yet cover concurrent database actions.
-
-## Durable allocation verification
-
-The Docker scenario tools/scenario-2.mjs passed with seed durable-v1. It exercises duplicate requests, stopped-consumer recovery, deterministic output from reversed snapshots, and infeasible-plan isolation. Allocation activation is atomic with its outbox event. Initial plans are exclusive per exam; replacing a plan is intentionally blocked until a versioned relocation workflow exists. End-to-end 900,000 ingestion, mid-computation termination, normalized seat constraints and transient retry automation are not yet verified/implemented. Snapshot inputs are immutable through the API, not protected against administrator database writes.
-
-## Full-scale allocation evidence
-
-Chunked HTTP ingestion, normalized assignment persistence and mid-write SIGKILL recovery passed for 900,000 applicants (seed scale-crash-v1). Upload: 24.277 seconds. Total including injected failure: 121.420 seconds. Activation digest matched the independent deterministic benchmark. No uncommitted assignments were visible before termination; recovered state had 900,000 unique candidates, no capacity/accessibility violations, and one AllocationActivated outbox event. Explicit SQL checked persisted accessibility flags against generated needs with zero mismatches. The small allocation regression passed afterward. These observations supersede earlier statements that full-scale ingestion and mid-run termination were unverified. Memory-bound computation and a long transaction remain operational limits; greedy matching can reject a feasible input rather than find a global rearrangement.
-
-## Admit-card evidence and limitations
-
-The 20-candidate live Docker test passed (seed cards-v1). It kills a worker after S3 PutObject but before committing ready state, then verifies restart completion with one ready card and one readiness event per candidate. A photo change revokes the old version, blocks its download, invalidates public QR verification and regenerates only the changed candidate. A generated PDF was rendered with Poppler and visually inspected. Test photos are synthetic QR fixtures. This is not a 900,000-card test; scenario 4 remains partial. Card generation uses a PostgreSQL priority queue, not broker-delivered jobs, and source photos still need migration from database bytes into object storage. Production candidate ownership, isolated validity projections, retry backoff, international names and urgent-worker reservation remain pending.
-
-## Card hardening verification
-
-Source photo storage moved to S3 with content-addressed keys. Existing bytea photos migrate before the exams API becomes ready; upload precedes conditional metadata replacement and byte removal. An urgent-only worker is reserved independently of the bulk worker. Retry scheduling uses next_attempt_at and exponential delay; three failures produce a durable operator-visible failure record and transactional AdmitCardFailed event. Live test hard-v1 passed for S3-only profiles, urgent generation with bulk stopped, delayed retries, one terminal failure and continued healthy processing. Card queue remains PostgreSQL-backed; these changes do not constitute the 900,000-card load proof.
-
-## Scan ingestion verification
-
-Live Docker runner tools/scenario-7.mjs passed with seeds scans-v1 and scans-v2. It interrupts an upload between chunks and restarts the scoring API, resumes from acknowledged chunk metadata, repeats a batch from another hub concurrently, repeats chunks and completion, and checks exactly one logical sheet and SheetIngested event. The second run additionally verifies a distinct batch referencing the same scan reuses the sheet and reads the final S3 object back byte-for-byte. Conflicting sheet bytes are rejected without replacing the original. A corrupt image is durably marked review_corrupt, then a healthy upload completes independently. This establishes the initial scenario 7 flow; no claim is made for machine response extraction, scoring deduplication, review adjudication or nightly throughput. PNG decoding references: https://www.npmjs.com/package/pngjs .
-
-## Revised scoring evidence
-
-Scenario-10 runner passed with seeds scoring-v1 and scoring-varied-v2. Nine synthetic images across three sittings extracted via events, provisional marks were persisted, and three changed answers plus one dropped question triggered an explicitly requested new run. The second fixture uses different shift distributions and independently verifies every normalised mark. Previous run output remains identical. Per-question details explain raw mark differences; provenance includes sheet ID, checksum/object key, answer key ID and normalisation version. Eight unit tests pass. Synthetic fixed-grid extraction is intentionally limited; manual review, attendance, automatic revised-key workflow, a candidate explanation UI, large-run recovery and full publication are pending. The core scenario-10 scoring path is implemented, but this is not a claim that the end-to-end exam platform is complete.
-
-## Scenario 11 verified
-
-The 300,000-logical-sheet live Docker crash test passed (seed crash300k-v1; recovered run 56490ec7-bb9b-43d7-8d57-5caf2ff88bc1). A worker was killed after a 1,000-row uncommitted scoring batch. Revised marks were invisible before commit. Recovery produced exactly 300,000 unique sheet marks with expected raw quarter-points, wrong counts and normalised marks; exactly one ScoringCompleted event; and no change to the provisional baseline fingerprint. The smaller varied-shift scenario-10 regression also passed after the optimisations.
-
-The first attempt timed out. Investigation found repeated join work and poor normalisation plans; bounded materialised page lookups, per-run key caching, statistics refresh and materialised aggregate CTEs resolved the test. The final runner resumed existing fixture data, so its elapsed time is not a clean performance measurement. Recovery recomputes a whole run transaction. Long transactions, database IO and replay cost remain limitations; per-sheet durable checkpoints and orchestration are future work. No real candidate data was used.
-
-## Publication verification and current limits
-
-Scenario-12 passed with seeds release-v2/release-v3. The publication service owns a result projection built from source outbox events. It rejects provisional keys, missing DOB, source cohort inconsistency, past schedules and missed preparation deadlines. All nine test candidates are hidden before release and accessible at release; candidate-scoped tokens reject another candidate's lookup. Replayed export events preserve one readiness event. The source exam freezes further key/new-sheet changes after export. Scoring API, worker and outbox were stopped during lookup tests; publication kept serving from its own database.
-
-Short samples: 1,000 lookups at concurrency 25 yielded 291 req/s (p95 158 ms) and 284 req/s (p95 109 ms, p99 853 ms). These synthetic samples do not meet/prove 556 req/s average demand or unknown peak bursts. Projection assembly currently loads all received chunks into worker memory and one transaction, so full-size publication is unverified. Attendance reconciliation, authoritative registration roster, review adjudication, real candidate login, correction/unsealing, department delivery and notification scheduling are pending. Sealing deliberately blocks new key versions until a safe correction workflow exists. Result revision metadata is immutable through current APIs, but rebuild tooling is not yet implemented.
-
-## Result lookup performance update
-
-Publication lookup now separates the authoritative release/ready gate from immutable candidate bodies. Each request verifies its signed candidate scope, queries the publication database for eligible revision IDs, then resolves bodies from a bounded process cache, shared Redis cache or owned database. Cache keys include immutable publication UUID and candidate hash; corrected revisions cannot reuse old payload keys. A warm body never bypasses release/ownership checks. Redis outages fall back to SQL; local test clock rewind and cross-candidate access tests pass. Redis is disposable and limited to 256MiB with allkeys-lru; the process cache is bounded to 5,000 entries with a five-minute TTL. Cache diagnostics count body reads only, not mandatory gate queries.
-
-Longer baseline samples (one hot result, before cache changes) reached 865/858/606 req/s at concurrency 25/50/100 over 20 seconds each, zero failures. This shows that the previous three-second 284-291 req/s samples understated sustained throughput. A subsequent 900,000-row read-model fixture produced 694/988/943 req/s at 25/50/100 over 30 seconds each, zero failures, with p95 69/89/211ms. Scoring services were stopped for all these sweeps. This is not an apples-to-apples cache benefit comparison: fixture size and system state changed. No causal speedup is claimed.
-
-The wide fixture copies synthetic mark payloads and varies candidate IDs. It is deliberately independent of scoring/export; those domains have separate scenario tests. The client signs candidate-scoped development tokens and checks exact candidate ownership for every response. Full heterogeneous 900,000-candidate export and first-hour production bursts remain unverified. An earlier cached hot concurrency-100 sample stalled for 503 seconds and recorded 100 failures; no cause was established. It is retained in the evidence. Its repeated 20-second run passed at 897 req/s with zero failures. The observed wide-fixture knee is around 50 concurrent clients: doubling concurrency reduced throughput and increased p95 from 89 to 211ms. This identifies local queuing/saturation behaviour, not an exact production capacity bound.
-
-## Reproducible small-scenario suite
-
-A Docker-only runner now executes scenarios 1/2/4/7/10 with deterministic input seeds and records logs/summary. The combined run rest-20261206-v1 passed all five flows plus ten random payment action sequences (320 actions with concurrency/reordering), proving one charge and one settlement event per fee in those generated sequences. Small fixtures are explicitly distinguished from full-volume evidence. Card tests use run-scoped temporary workers and cannot drain the paused large queue. Default Compose startup excludes bulk/urgent card services unless explicitly selected; the tools profile supplies scoped workers as needed.
-
-The generated OpenAPI specification describes implemented endpoints and request schemas, including development authentication, simulator/clock controls and publication gates. Responses allow additive service-state fields; this is documentation of the current APIs, not unimplemented features. The large storage audit was removed per user request; the optional full-generation runner now checks database counts/uniqueness and five sample objects only. No claim is made that the paused 900,000-card run has finished.
+Codex assisted with requirements extraction, implementation, SQL, UI, simulators, tests and documentation throughout this repository. Its output was checked using TypeScript builds, 15 unit tests, seeded live failure scenarios, randomized payment sequences, direct database assertions, object SHA checks, rendered PDF/QR decoding, API role/ownership tests and bounded desktop/mobile inspection. Passing tests are evidence for the cases exercised, not a claim of complete correctness. The submitting author must review, understand and be able to modify every submitted line during the interview.

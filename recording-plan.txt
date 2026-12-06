@@ -1,0 +1,116 @@
+PARIKSHAHUB RECORDING PLAN — TARGET 2 MINUTES 55 SECONDS
+
+Use external Chrome on this computer. You start/stop your screen recorder;
+I navigate the prepared pages. Record silently and add the narration below
+afterward if preferred. Do not show passwords, session tokens or other apps.
+README and application source are not changed by this plan.
+
+BEFORE RECORDING (not included in the video)
+1. Rehearse once. Prepare Chrome tabs: architecture, candidate portal,
+   board portal, and a local live crash/recovery display.
+2. Prepare ONE synthetic candidate's real application-to-result flow:
+   submitted application, settled fee, allocation/card, scan, scoring and
+   released result. Retain the SAME examination/candidate/run IDs throughout.
+   The default demo candidate currently has submission/payment only; it is
+   not yet ready for the complete walkthrough. Do not substitute a directly
+   seeded result and claim it went through the event pipeline.
+3. Prepare a scenario 11 live worker-kill demonstration and rehearse its
+   duration. Use an isolated small fixture while bulk cards run; label the
+   smaller cohort explicitly. Do not call that full-scale qualification.
+   Existing tools/scenario-11.mjs is a starting point, not a promise of a
+   recording-ready Chrome display. That display still needs preparation.
+   Never run an unreviewed fault test against the active bulk card workers.
+4. Make architecture readable in Chrome. A diagram view must be prepared;
+   raw Markdown/Mermaid source is not the planned recording view.
+5. Sign in before recording so credentials are not visible. Close unrelated
+   tabs, silence notifications and use readable browser zoom.
+6. Start recording only after the complete rehearsal works. If crash recovery
+   exceeds its slot, record that segment separately and trim idle time;
+   show the actual kill and recovery output, with an elapsed-time label if
+   footage is shortened. Never replace live evidence with a fabricated PASS.
+
+TIMED SHOT LIST AND NARRATION
+Times are measured from the first frame. I perform the action during the
+first 2 seconds of each slot, then hold the screen still while you speak.
+Read naturally; finish early and use the remaining time as silence.
+
+00:00–00:20 | ARCHITECTURE | 20 seconds
+Action: Show the prepared architecture diagram in Chrome.
+Say: "This is ParikshaHub, an examination workflow built with four services:
+applications, exams, scoring and publication. RabbitMQ carries events,
+workers handle background processing, and PostgreSQL and object storage
+preserve the records and files."
+Pause: Hold the diagram for the last 3 seconds.
+
+00:20–00:45 | CANDIDATE APPLICATION | 25 seconds
+Action: Candidate portal -> Load profile and examinations -> Refresh my
+applications. Show the prepared candidate's submitted application.
+Say: "The candidate saves a profile and three district preferences, then
+submits the application. Submission freezes the application data. This is
+the same candidate and examination that I will follow through to the result."
+Pause: Hold the submitted status for the last 4 seconds.
+
+00:45–01:00 | PAYMENT AND EVENTS | 15 seconds
+Action: Scroll to My examination fees -> show the settled fee. Briefly show
+the prepared event evidence for this same candidate if readable.
+Say: "Payment uses a local gateway simulator. Submission and fee-settlement
+events are joined by the exams service before the candidate becomes eligible."
+Pause: Hold the payment status for the last 3 seconds.
+
+01:00–01:20 | ALLOCATION AND ADMIT CARD | 20 seconds
+Action: Board tab -> Centre capacities -> show prepared allocation status.
+Return to candidate tab -> show/download that candidate's admit card.
+Say: "The board freezes capacities and eligible applicants into an allocation
+snapshot. Workers allocate a seat and generate the admit-card PDF. Retries
+reuse stable card identities and storage keys."
+Pause: Hold the card for the last 3 seconds.
+
+01:20–01:45 | SCORING AND RELEASED RESULT | 25 seconds
+Action: Show prepared scan/scoring evidence for the same candidate, then
+candidate portal -> result lookup -> enter the prepared examination ID ->
+show released marks/rank. Use the exact button labels verified in rehearsal.
+Say: "Uploaded answer sheets are processed against a versioned answer key.
+The scoring service produces marks, and publication prepares a result
+snapshot. The release gate controls when the candidate can see the result."
+Pause: Hold the result for the last 4 seconds.
+
+01:45–02:30 | LIVE CRASH AND RECOVERY | 45 seconds
+Action: Switch to the prepared live scenario 11 display. Trigger the real
+worker kill at the instrumented mid-write point. Show partial marks hidden,
+then show the recovery worker completing and the automated assertions.
+Say at 01:47: "This is a small scenario eleven crash demonstration. I am
+killing the scoring worker during an uncommitted write. Partial marks must
+remain invisible."
+Wait silently approximately 8 seconds while the kill/recovery is visible.
+Say when recovery is actually visible: "The replacement worker retries the
+job. The checks confirm complete marks, one completion event, and unchanged
+baseline results."
+Pause: Hold the genuine recovery output for at least 5 seconds.
+If recovery is not visible, do not read the success line yet.
+
+02:30–02:50 | SCALE EVIDENCE AND SCOPE | 20 seconds
+Action: Show the current card evidence report and generation progress.
+If the full report is still pending, say:
+"Separately, the bulk admit-card worker was killed after 456,760 completed
+cards. A later database check confirmed 124,832 additional completed cards
+and zero failures. Full generation and its final audit are still pending."
+If full generation AND final audit have genuinely passed by recording time,
+replace this with the verified final totals and report; do not reuse pending
+or success wording when it no longer matches the evidence.
+Pause: Hold the actual report for the last 3 seconds.
+
+02:50–02:55 | END | 5 seconds
+Action: Hold the final evidence screen. No further navigation.
+Say: "The repository includes startup instructions, automated scenarios,
+architecture decisions and verification evidence."
+
+HOW WE WILL FOLLOW THIS
+- First prepare/rehearse; this document is a plan, not completed demo evidence.
+- You say you have started recording. I then perform the prepared sequence.
+- For live narration, you say "next" at each boundary if timing drifts.
+  For later voice-over, use these timestamps and the silent holds instead.
+- I cannot operate a native terminal through Chrome alone. For the live crash
+  segment we must prepare a browser-visible local display, or you switch to
+  the terminal while I run the authorized commands. Choose during rehearsal.
+- End before 3:00. Avoid spending the video signing into all staff roles;
+  prepare separate reviewer credentials for those roles in the submission.

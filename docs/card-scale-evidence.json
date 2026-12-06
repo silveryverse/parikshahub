@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "runId": "cf7efeca-85fa-4b22-b778-2e536cdff40a",
+  "cards": 900000,
+  "databaseCompletenessAndUniqueness": true,
+  "sampledObjects": 5,
+  "exhaustiveStorageAudit": false,
+  "crashInjectedAt": "2026-12-06T14:58:14.455Z",
+  "completedAt": "2026-12-06T16:13:02.289Z",
+  "renderedQrVerified": true,
+  "crashReadyCount": 456760,
+  "crashCardId": "86d61d20-f885-4f92-beef-871c33904af2"
+}

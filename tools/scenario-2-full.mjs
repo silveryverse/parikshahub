@@ -1,8 +1,10 @@
+import {endpoints} from './runtime.mjs';
+import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 const docker=(args)=>execFileSync('docker',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 const sql=(query)=>docker(['compose','exec','-T','postgres','psql','-U','pariksha','-d','exams','-tAc',query]);
-async function api(path,body,status=200,method=body===undefined?'GET':'POST'){const r=await fetch('http://localhost:3002/api'+path,{method,headers:{authorization:'Bearer local-demo-token','content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});assert.equal(r.status,status,await r.clone().text());return r.json();}
+async function api(path,body,status=200,method=body===undefined?'GET':'POST'){const r=await fetch(endpoints.exams+'/api'+path,{method,headers:{authorization:'Bearer local-demo-token','content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});assert.equal(r.status,status,await r.clone().text());return r.json();}
 const count=Number(process.env.APPLICANTS ?? 900000);const seed=process.argv[2] ?? Date.now().toString();const examId='full-'+seed;const start=performance.now();
 const capacities=Array.from({length:2700},(_,i)=>({id:String(i).padStart(5,'0'),district:String(Math.floor(i/6)%30),centre:String(Math.floor(i/6)),sitting:String(i%6),seats:400,groundFloor:80,scribes:40}));
 const upload=await api('/allocation/uploads',{examId,expectedApplicants:count,capacities},201);
@@ -28,5 +30,5 @@ assert.equal(sql(`SELECT count(*) FROM outbox WHERE body->>'eventType'='Allocati
 assert.equal(sql(`SELECT count(*) FROM allocation_assignments WHERE run_id='${run.id}' AND (ground_floor <> (candidate_id::integer % 20=0) OR scribe <> (candidate_id::integer % 50=0))`),'0');
 if(count===900000)assert.equal(state.digest,'d24cfe2e305b3222d10d1d6c01f1198960892ac73afc552a9fbd276f62881198');
 const active=await api('/allocation/active/'+examId);assert.equal(active.id,run.id);assert.equal(active.result.candidates,count);
-console.log(JSON.stringify({status:'PASS',count,uploadMs:Math.round(uploaded-start),totalMs:Math.round(performance.now()-start),runId:run.id,digest:state.digest,checks:['resumable chunks','conflict rejection','seal completeness','kill after uncommitted writes','no partial visibility','restart recovery','capacity','unique assignments','one activation event']}));
-
+const evidence={status:'PASS',count,uploadMs:Math.round(uploaded-start),totalMs:Math.round(performance.now()-start),runId:run.id,digest:state.digest,checks:['resumable chunks','conflict rejection','seal completeness','kill after uncommitted writes','no partial visibility','restart recovery','capacity','unique assignments','one activation event']};
+await mkdir('tmp',{recursive:true});await writeFile(`tmp/full-allocation-${seed}.json`,JSON.stringify(evidence,null,2));console.log(JSON.stringify(evidence));
