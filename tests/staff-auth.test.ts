@@ -11,3 +11,8 @@ test('staff roles enforce privileges independently of the portal menus',()=>{
  for(const role of ['board','scanner','expert'] as const)assert.equal(staffAllowed(finance,role),false);
  const board=staffToken('board','board');for(const role of ['board','scanner','expert','finance'] as const)assert.equal(staffAllowed(board,role),true);
 });
+test('candidate session is signed but grants no staff privileges',()=>{
+ const token=staffToken('5e821e49-8271-42f8-918f-46155e6150c5','candidate');
+ assert.equal(readStaffToken(token)?.role,'candidate');
+ for(const role of ['board','finance','scanner','expert','candidate'] as const)assert.equal(staffAllowed(token,role),false);
+});

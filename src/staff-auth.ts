@@ -2,7 +2,7 @@ import {createHmac,randomBytes,scryptSync,timingSafeEqual} from 'node:crypto';
 import {Router,type RequestHandler} from 'express';
 import {z} from 'zod';
 
-export const roles=['board','finance','scanner','expert'] as const;
+export const roles=['board','finance','scanner','expert','candidate'] as const;
 export type Role=typeof roles[number];
 const key=()=>process.env.SESSION_SECRET ?? (process.env.NODE_ENV==='production'?'': 'local-only-change-before-deployment');
 const equal=(a:Buffer,b:Buffer)=>a.length===b.length&&timingSafeEqual(a,b);
@@ -17,7 +17,7 @@ export function readStaffToken(token:string):{username:string;role:Role;expires:
  const parsed=z.object({username:z.string(),role:z.enum(roles),expires:z.number().finite()}).parse(JSON.parse(Buffer.from(body,'base64url').toString()));
  return parsed.expires>Date.now()?parsed:null;}catch{return null;}
 }
-export function staffAllowed(token:string,role:Role){const session=readStaffToken(token);return !!session&&(session.role==='board'||session.role===role);}
+export function staffAllowed(token:string,role:Role){const session=readStaffToken(token);return !!session&&session.role!=='candidate'&&(session.role==='board'||session.role===role);}
 const requiredRole=(path:string):Role=>/^\/(fees|payments)(\/|$)/.test(path)?'finance':/^\/scans(\/|$)/.test(path)?'scanner':/^\/(keys|answers|scoring)(\/|$)/.test(path)?'expert':'board';
 export const staffGuard:RequestHandler=(req,res,next)=>{
  const token=String(req.headers.authorization ?? '').replace(/^Bearer /,'');
@@ -37,7 +37,7 @@ auth.post('/login',(req,res)=>{
  const input=z.object({username:z.string().min(1).max(100),password:z.string().min(1).max(200)}).parse(req.body);
  const accounts=process.env.STAFF_ACCOUNTS?accountSchema.parse(JSON.parse(process.env.STAFF_ACCOUNTS)):[];
  const configured=accounts.find(a=>a.username===input.username);
- const demo=process.env.NODE_ENV!=='production'&&process.env.ENABLE_DEMO_LOGIN==='true'&&roles.includes(input.username as Role);
+ const demo=process.env.NODE_ENV!=='production'&&process.env.ENABLE_DEMO_LOGIN==='true'&&['board','finance','scanner','expert'].includes(input.username);
  const salt=configured?.salt??'parikshahub-local-demo';
  const supplied=scryptSync(input.password,salt,64);
  const expected=configured?Buffer.from(configured.passwordHash,'hex'):scryptSync('Local-demo-2026!',salt,64);

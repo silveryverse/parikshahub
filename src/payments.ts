@@ -1,10 +1,17 @@
 import {staffGuard} from './staff-auth.js';
+import {candidateGuard} from './candidate-auth.js';
 import { Router, json } from 'express';
 import { randomUUID,createHmac,timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { db } from './db.js';
 import { event } from './contracts.js';
 export const payments=Router();
+payments.use('/candidate/fees',candidateGuard);
+payments.get('/candidate/fees',async(_req,res)=>{const rows=await db.query('SELECT id,exam_id,amount,status FROM fee_obligations WHERE candidate_id=$1 ORDER BY exam_id',[res.locals.candidateId]);res.json({fees:rows.rows});});
+payments.post('/candidate/fees',async(req,res)=>{const {examId}=z.object({examId:z.string().min(1).max(100)}).strict().parse(req.body);const rows=await db.query("INSERT INTO fee_obligations(id,candidate_id,exam_id,amount,status) VALUES($1,$2,$3,50000,'pending') ON CONFLICT(candidate_id,exam_id) DO UPDATE SET candidate_id=EXCLUDED.candidate_id RETURNING id,exam_id,amount,status",[randomUUID(),res.locals.candidateId,examId]);res.status(201).json(rows.rows[0]);});
+payments.use('/candidate/fees/:id',async(req,res,next)=>{const rows=await db.query('SELECT id,amount FROM fee_obligations WHERE id=$1 AND candidate_id=$2',[z.uuid().parse(req.params.id),res.locals.candidateId]);if(!rows.rowCount){res.status(404).json({error:'Fee not found'});return;}res.locals.fee=rows.rows[0];next();});
+payments.post('/candidate/fees/:id/pay',async(_req,res)=>{const response=await provider('/charges',{id:res.locals.fee.id,amount:res.locals.fee.amount});res.status(response.status).json(await response.json());});
+payments.post('/candidate/fees/:id/reconcile',async(_req,res)=>{const response=await provider(`/charges/${res.locals.fee.id}`);if(!response.ok){res.status(503).json({error:'Gateway unavailable. Try again.'});return;}const data=await response.json() as {charges:{transaction_id:string;amount:number}[]};const charge=data.charges[0];res.status(charge&&await settle(res.locals.fee.id,charge.transaction_id,charge.amount)?200:409).json({reconciled:!!charge});});
 const secret=process.env.GATEWAY_SECRET ?? 'local-gateway-secret';
 const gateway=process.env.GATEWAY_URL ?? 'http://gateway:3000';
 async function provider(path:string,body?:unknown){return fetch(gateway+path,{method:body===undefined?'GET':'POST',headers:{authorization:`Bearer ${secret}`,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(5000)});}

@@ -1,3 +1,7 @@
+CREATE TABLE IF NOT EXISTS candidate_accounts (
+ id uuid PRIMARY KEY, username text UNIQUE NOT NULL, name text NOT NULL,
+ salt text NOT NULL, password_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS outbox (
  id uuid PRIMARY KEY, body jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), published_at timestamptz
 );

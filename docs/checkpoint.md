@@ -53,3 +53,13 @@ The plain React/Vite portal runs at http://localhost:8080. Staff accounts board,
 Validation: backend TypeScript build and all 12 unit tests passed; the portal production Docker build passed; portal smoke verified four logins, wrong-password/tampered-token rejection, cross-service access restrictions, and fee creation/read. Browser verified finance sign-in and a real fee response. Desktop/mobile fee-state review returned ship after amount was formatted as INR. Card workers remained absent from running services. No bulk card work was resumed.
 
 Next: candidate registration and own-record access, followed by setup/upload forms and the remaining assessment workflows.
+
+## Candidate accounts completed (6 December 2026)
+
+Added persistent candidate registration/sign-in with asynchronous salted scrypt passwords, server-generated UUID identity and one-hour signed sessions. Candidate routes derive ownership from the session and cannot accept another candidate ID. Candidates can create/list/pay/reconcile their own fees, list/download current active admit cards, and view released results with question marks and rank. Existing staff/operator routes remain protected. Existing fixture identities cannot be claimed by registration.
+
+Validation: backend build and 13 unit tests passed, React production build passed, staff regression smoke passed. Two-account candidate smoke verifies duplicate username rejection, password failure, canonical username login, tampered sessions, denied staff operations, cross-account fee/card denial, settlement, actual PDF SHA, and before/after-release result ownership. Tiny test fixtures seed read models directly; they do not verify card/scoring pipeline generation. Browser verified account creation, fee creation, empty cards, unreleased message and released result. Browser download-event instrumentation stalled; API PDF bytes passed.
+
+No bulk card workers were started. Next: examination application/profile workflow and staff setup/upload editors. Password recovery, email/phone verification, existing candidate identity linking and public deployment remain pending.
+
+Candidate desktop/mobile finish review: ship. Documentation comparison confirmed the existing design tokens and components were preserved; no design-system changes.

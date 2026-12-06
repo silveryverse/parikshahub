@@ -2,7 +2,7 @@
 "info":
   "title": "ParikshaHub development APIs"
   "version": "0.1.0"
-  "description": "Implemented interfaces only. Operator tokens and simulator controls are development facilities. Candidate account login, departments, refunds and notification APIs are not implemented."
+  "description": "Implemented interfaces only. Operator tokens and simulator controls are development facilities. Candidate accounts are supported; examination application submission, departments, refunds and notifications remain pending."
 "servers":
   -
     "url": "http://localhost:3001"
@@ -13,6 +13,244 @@
   -
     "url": "http://localhost:3004"
 "paths":
+  "/api/auth/candidates/register":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "post":
+      "tags":
+        - "Candidate accounts"
+      "summary": "POST /api/auth/candidates/register"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "candidate accountspostapiauthcandidatesregister"
+      "security": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CandidateRegister"
+  "/api/auth/candidates/login":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "post":
+      "tags":
+        - "Candidate accounts"
+      "summary": "POST /api/auth/candidates/login"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "candidate accountspostapiauthcandidateslogin"
+      "security": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CandidateLogin"
+  "/api/candidate/fees":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "get":
+      "tags":
+        - "Payments"
+      "summary": "GET /api/candidate/fees"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "paymentsgetapicandidatefees"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CandidateExam"
+    "post":
+      "tags":
+        - "Payments"
+      "summary": "POST /api/candidate/fees"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "paymentspostapicandidatefees"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CandidateExam"
+  "/api/candidate/fees/{id}/pay":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "post":
+      "tags":
+        - "Payments"
+      "summary": "POST /api/candidate/fees/{id}/pay"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "paymentspostapicandidatefeesidpay"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+        "504":
+          "description": "Provider timeout; charge may have succeeded. Reconcile/retry the same obligation."
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/candidate/fees/{id}/reconcile":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "post":
+      "tags":
+        - "Payments"
+      "summary": "POST /api/candidate/fees/{id}/reconcile"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "paymentspostapicandidatefeesidreconcile"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
   "/api/payments/callback":
     "servers":
       -
@@ -580,6 +818,81 @@
           "required": true
           "schema":
             "type": "string"
+  "/api/candidate/cards":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Cards"
+      "summary": "GET /api/candidate/cards"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "cardsgetapicandidatecards"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+  "/api/candidate/cards/{id}/download":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Cards"
+      "summary": "GET /api/candidate/cards/{id}/download"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "cardsgetapicandidatecardsiddownload"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Current admit-card PDF"
+          "content":
+            "application/pdf":
+              "schema":
+                "type": "string"
+                "format": "binary"
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
   "/api/cards/verify/{id}":
     "servers":
       -
@@ -1333,6 +1646,46 @@
           "application/json":
             "schema":
               "$ref": "#/components/schemas/SimulatorCohort"
+  "/api/candidate/result-access":
+    "servers":
+      -
+        "url": "http://localhost:3004"
+    "post":
+      "tags":
+        - "Publication"
+      "summary": "POST /api/candidate/result-access"
+      "description": "Candidate session required. Record ownership is derived from the signed session; callers cannot choose another candidate ID."
+      "operationId": "publicationpostapicandidateresultaccess"
+      "security":
+        -
+          "CandidateSession": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "403":
+          "description": "Role does not permit this operation"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CandidateExam"
   "/api/results/{examId}/{candidateId}":
     "servers":
       -
@@ -1883,6 +2236,10 @@
           "description": "Unavailable"
 "components":
   "securitySchemes":
+    "CandidateSession":
+      "type": "http"
+      "scheme": "bearer"
+      "description": "One-hour candidate account session from /api/auth/candidates/register or /login. Distinct from result-scope tokens."
     "OperatorBearer":
       "type": "http"
       "scheme": "bearer"
@@ -1896,6 +2253,48 @@
       "scheme": "bearer"
       "description": "Signed token from /api/result-access; restricted to one exam/candidate, one-hour expiry"
   "schemas":
+    "CandidateLogin":
+      "type": "object"
+      "properties":
+        "username":
+          "type": "string"
+          "minLength": 3
+          "maxLength": 80
+        "password":
+          "type": "string"
+          "minLength": 12
+          "maxLength": 128
+      "required":
+        - "username"
+        - "password"
+    "CandidateRegister":
+      "type": "object"
+      "properties":
+        "username":
+          "type": "string"
+          "minLength": 3
+          "maxLength": 80
+        "password":
+          "type": "string"
+          "minLength": 12
+          "maxLength": 128
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+      "required":
+        - "username"
+        - "password"
+        - "name"
+    "CandidateExam":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+      "required":
+        - "examId"
     "Error":
       "type": "object"
       "properties":

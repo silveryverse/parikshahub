@@ -1,4 +1,5 @@
 import {staffGuard} from './staff-auth.js';
+import {candidateGuard} from './candidate-auth.js';
 import { resultBody,cacheStatus,clearLocalResultCache } from './result-cache.js';
 import {Router} from 'express';
 import {randomUUID,createHash} from 'node:crypto';
@@ -8,6 +9,7 @@ import {db} from './db.js';
 import {event,Event} from './contracts.js';
 import {resultToken,verifyResultToken} from './result-auth.js';
 export const publications=Router();
+publications.post('/candidate/result-access',candidateGuard,(req,res)=>{const input=z.object({examId:z.string().min(1).max(100)}).strict().parse(req.body);res.json({token:resultToken(input.examId,res.locals.candidateId),candidateId:res.locals.candidateId,expiresInSeconds:3600});});
 publications.get('/results/:examId/:candidateId',async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store');
  const token=String(req.headers.authorization ?? '').replace(/^Bearer /,'');
