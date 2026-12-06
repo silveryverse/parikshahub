@@ -1,0 +1,16 @@
+import express from 'express';
+import pg from 'pg';
+import { randomUUID,createHmac } from 'node:crypto';
+import { z } from 'zod';
+const db=new pg.Pool({connectionString:process.env.DATABASE_URL});
+await db.query(`CREATE TABLE IF NOT EXISTS charges(id uuid PRIMARY KEY, transaction_id uuid UNIQUE NOT NULL, amount integer NOT NULL); CREATE TABLE IF NOT EXISTS clock(id integer PRIMARY KEY CHECK(id=1),seconds bigint NOT NULL); INSERT INTO clock VALUES(1,0) ON CONFLICT DO NOTHING; CREATE TABLE IF NOT EXISTS callbacks(id uuid PRIMARY KEY, obligation_id uuid NOT NULL REFERENCES charges(id),due bigint NOT NULL,sent boolean NOT NULL DEFAULT false);`);
+const app=express();app.use(express.json());
+app.get('/health/ready',async(_req,res)=>{await db.query('SELECT 1');res.json({ready:true});});
+app.use((req,res,next)=>{if(req.headers.authorization!==`Bearer ${process.env.GATEWAY_SECRET ?? 'local-gateway-secret'}`){res.sendStatus(401);return;}next();});
+app.post('/charges',async(req,res)=>{const input=z.object({id:z.uuid(),amount:z.literal(50000),timeout:z.boolean().optional()}).parse(req.body);const row=await db.query('INSERT INTO charges VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET id=EXCLUDED.id RETURNING *',[input.id,randomUUID(),input.amount]);if(input.timeout){res.status(504).json({error:'Timeout after charging'});return;}res.json(row.rows[0]);});
+app.get('/charges/:id',async(req,res)=>{const row=await db.query('SELECT * FROM charges WHERE id=$1',[z.uuid().parse(req.params.id)]);res.json({charges:row.rows});});
+app.post('/callbacks',async(req,res)=>{const input=z.object({id:z.uuid(),delaySeconds:z.number().int().min(0).max(86400)}).parse(req.body);await db.query('INSERT INTO callbacks(id,obligation_id,due) SELECT $1,$2,seconds+$3 FROM clock WHERE id=1',[randomUUID(),input.id,input.delaySeconds]);res.json({scheduled:true});});
+app.post('/clock/advance',async(req,res)=>{const input=z.object({seconds:z.number().int().min(0).max(86400)}).parse(req.body);await db.query('UPDATE clock SET seconds=seconds+$1 WHERE id=1',[input.seconds]);res.json({advanced:true});});
+app.post('/callbacks/flush',async(_req,res)=>{const rows=await db.query('SELECT c.*,g.transaction_id,g.amount FROM callbacks c JOIN charges g ON g.id=c.obligation_id WHERE NOT sent AND due <= (SELECT seconds FROM clock WHERE id=1) ORDER BY due,c.id');let sent=0;for(const row of rows.rows){const body=JSON.stringify({obligationId:row.obligation_id,transactionId:row.transaction_id,amount:row.amount,status:'success'});const signature=createHmac('sha256',process.env.GATEWAY_SECRET ?? 'local-gateway-secret').update(body).digest('hex');const result=await fetch(`${process.env.CALLBACK_URL}/api/payments/callback`,{method:'POST',headers:{'content-type':'application/json','x-signature':signature},body,signal:AbortSignal.timeout(5000)});if(result.ok){await db.query('UPDATE callbacks SET sent=true WHERE id=$1',[row.id]);sent++;}}res.json({sent});});
+app.use((error:unknown,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{console.error(error);res.status(error instanceof z.ZodError?400:500).json({error:'Gateway request failed'});});
+app.listen(3000);

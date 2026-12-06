@@ -1,0 +1,15 @@
+FROM node:22-alpine
+RUN apk add --no-cache docker-cli docker-cli-compose poppler-utils
+WORKDIR /workspace
+COPY package*.json ./
+RUN npm ci
+COPY tsconfig.json Dockerfile Dockerfile.tools compose.yaml .dockerignore ./
+COPY src ./src
+COPY migrations ./migrations
+COPY tools ./tools
+COPY tests ./tests
+COPY infra ./infra
+RUN npm run build
+ENTRYPOINT ["node","tools/scenarios.mjs"]
+
+

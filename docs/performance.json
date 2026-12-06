@@ -1,0 +1,173 @@
+{
+  "baselineHot": {
+    "fixture": {
+      "examId": "score-pub-release-v3",
+      "publicationId": "f5d7c2d1-e877-4c1f-82d4-54e98b7e68d0"
+    },
+    "results": [
+      {
+        "status": "PASS",
+        "requests": 17318,
+        "failures": 0,
+        "concurrency": 25,
+        "durationSeconds": 20,
+        "elapsedMs": 20021,
+        "requestsPerSecond": 865,
+        "p95Ms": 50,
+        "p99Ms": 71,
+        "clientCpuPercent": 65
+      },
+      {
+        "status": "PASS",
+        "requests": 17314,
+        "failures": 0,
+        "concurrency": 50,
+        "durationSeconds": 20,
+        "elapsedMs": 20178,
+        "requestsPerSecond": 858,
+        "p95Ms": 93,
+        "p99Ms": 127,
+        "clientCpuPercent": 71
+      },
+      {
+        "status": "PASS",
+        "requests": 12281,
+        "failures": 0,
+        "concurrency": 100,
+        "durationSeconds": 20,
+        "elapsedMs": 20268,
+        "requestsPerSecond": 606,
+        "p95Ms": 360,
+        "p99Ms": 549,
+        "clientCpuPercent": 59
+      }
+    ]
+  },
+  "earlierCachedHot": {
+    "notes": "Captured from runner output; failed stage prevented old runner from saving its file. Runner now preserves each stage. Cause of stall not established.",
+    "results": [
+      {
+        "durationSeconds": 20,
+        "status": "PASS",
+        "concurrency": 25,
+        "clientCpuPercent": 58,
+        "requestsPerSecond": 693,
+        "failures": 0,
+        "elapsedMs": 20016,
+        "p99Ms": 180,
+        "requests": 13863,
+        "p95Ms": 90,
+        "population": 1
+      },
+      {
+        "durationSeconds": 20,
+        "status": "PASS",
+        "concurrency": 50,
+        "clientCpuPercent": 68,
+        "requestsPerSecond": 810,
+        "failures": 0,
+        "elapsedMs": 20032,
+        "p99Ms": 280,
+        "requests": 16227,
+        "p95Ms": 100,
+        "population": 1
+      },
+      {
+        "timingAnomaly": true,
+        "durationSeconds": 20,
+        "status": "FAIL",
+        "concurrency": 100,
+        "clientCpuPercent": 1,
+        "requestsPerSecond": 7,
+        "failures": 100,
+        "elapsedMs": 503187,
+        "p99Ms": 496946,
+        "requests": 3550,
+        "p95Ms": 476,
+        "population": 1
+      }
+    ]
+  },
+  "hotRepeat": {
+    "fixture": {
+      "examId": "score-pub-cache-v1",
+      "publicationId": "48af52d7-680d-4fca-8784-08e1b1886cfe"
+    },
+    "results": [
+      {
+        "status": "PASS",
+        "population": 1,
+        "timingAnomaly": false,
+        "requests": 18042,
+        "failures": 0,
+        "concurrency": 100,
+        "durationSeconds": 20,
+        "elapsedMs": 20104,
+        "requestsPerSecond": 897,
+        "p95Ms": 180,
+        "p99Ms": 221,
+        "clientCpuPercent": 67
+      }
+    ]
+  },
+  "environment": {
+    "dockerCpus": 8,
+    "notes": "Local Docker Desktop. Scoring API/worker/outbox stopped during sweeps.",
+    "client": "Windows Node 22",
+    "dockerMemoryBytes": 3998908416
+  },
+  "wideReadModel": {
+    "fixture": {
+      "examId": "__load__-f1015a0d-f60a-4383-b434-68160964ceea",
+      "publicationId": "f1015a0d-f60a-4383-b434-68160964ceea"
+    },
+    "results": [
+      {
+        "status": "PASS",
+        "population": 900000,
+        "requests": 20827,
+        "failures": 0,
+        "concurrency": 25,
+        "durationSeconds": 30,
+        "elapsedMs": 30016,
+        "requestsPerSecond": 694,
+        "p95Ms": 69,
+        "p99Ms": 152,
+        "clientCpuPercent": 52
+      },
+      {
+        "status": "PASS",
+        "population": 900000,
+        "requests": 29701,
+        "failures": 0,
+        "concurrency": 50,
+        "durationSeconds": 30,
+        "elapsedMs": 30054,
+        "requestsPerSecond": 988,
+        "p95Ms": 89,
+        "p99Ms": 191,
+        "clientCpuPercent": 64
+      },
+      {
+        "status": "PASS",
+        "population": 900000,
+        "requests": 28659,
+        "failures": 0,
+        "concurrency": 100,
+        "durationSeconds": 30,
+        "elapsedMs": 30376,
+        "requestsPerSecond": 943,
+        "p95Ms": 211,
+        "p99Ms": 476,
+        "clientCpuPercent": 60
+      }
+    ]
+  },
+  "date": "2026-12-05",
+  "limits": [
+    "900000-row fixture copies result payloads and does not run the scoring/export pipeline.",
+    "No causal cache speedup claimed: fixture and machine state changed.",
+    "30-second stages are not first-hour production qualification.",
+    "Development HMAC tokens used; no real candidate data."
+  ]
+}

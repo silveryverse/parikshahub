@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-06",
+  "seed": "rest-20261206-v1",
+  "scale": "small failure fixtures; not full-volume qualification",
+  "results": [
+    {
+      "scenario": "1",
+      "passed": true,
+      "elapsedMs": 1045
+    },
+    {
+      "scenario": "1-property",
+      "passed": true,
+      "elapsedMs": 7885
+    },
+    {
+      "scenario": "2",
+      "passed": true,
+      "elapsedMs": 6168
+    },
+    {
+      "scenario": "4",
+      "passed": true,
+      "elapsedMs": 14055
+    },
+    {
+      "scenario": "7",
+      "passed": true,
+      "elapsedMs": 3629
+    },
+    {
+      "scenario": "10",
+      "passed": true,
+      "elapsedMs": 4850
+    }
+  ]
+}

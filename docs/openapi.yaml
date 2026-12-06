@@ -1,0 +1,2218 @@
+"openapi": "3.0.3"
+"info":
+  "title": "ParikshaHub development APIs"
+  "version": "0.1.0"
+  "description": "Implemented interfaces only. Operator tokens and simulator controls are development facilities. Candidate account login, departments, refunds and notification APIs are not implemented."
+"servers":
+  -
+    "url": "http://localhost:3001"
+  -
+    "url": "http://localhost:3002"
+  -
+    "url": "http://localhost:3003"
+  -
+    "url": "http://localhost:3004"
+"paths":
+  "/api/payments/callback":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "post":
+      "tags":
+        - "Payments"
+      "summary": "POST /api/payments/callback"
+      "description": "HMAC-SHA256 in x-signature over compact JSON.stringify(parsed request). Valid success callbacks settle once; unsigned requests fail."
+      "operationId": "paymentspostapipaymentscallback"
+      "security": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+        "504":
+          "description": "Provider timeout; charge may have succeeded. Reconcile/retry the same obligation."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/PaymentCallback"
+      "parameters":
+        -
+          "name": "x-signature"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "pattern": "^[a-f0-9]{64}$"
+  "/api/fees":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "post":
+      "tags":
+        - "Payments"
+      "summary": "POST /api/fees"
+      "description": "Create or return the one fee obligation per candidate/exam. Amounts are in paise."
+      "operationId": "paymentspostapifees"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Fee"
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/FeeInput"
+  "/api/fees/{id}":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "get":
+      "tags":
+        - "Payments"
+      "summary": "GET /api/fees/{id}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "paymentsgetapifeesid"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Fee"
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/fees/{id}/pay":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "post":
+      "tags":
+        - "Payments"
+      "summary": "POST /api/fees/{id}/pay"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "paymentspostapifeesidpay"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+        "504":
+          "description": "Provider timeout; charge may have succeeded. Reconcile/retry the same obligation."
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/PayInput"
+  "/api/fees/{id}/reconcile":
+    "servers":
+      -
+        "url": "http://localhost:3001"
+    "post":
+      "tags":
+        - "Payments"
+      "summary": "POST /api/fees/{id}/reconcile"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "paymentspostapifeesidreconcile"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/allocation/snapshots":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "post":
+      "tags":
+        - "Allocation"
+      "summary": "POST /api/allocation/snapshots"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationpostapiallocationsnapshots"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AllocationSnapshot"
+  "/api/allocation/uploads":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "post":
+      "tags":
+        - "Allocation"
+      "summary": "POST /api/allocation/uploads"
+      "description": "Create a chunked upload; no run can start until it is sealed."
+      "operationId": "allocationpostapiallocationuploads"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AllocationUpload"
+  "/api/allocation/uploads/{id}/chunks/{index}":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "put":
+      "tags":
+        - "Allocation"
+      "summary": "PUT /api/allocation/uploads/{id}/chunks/{index}"
+      "description": "Indexed chunk retries accept identical content and reject conflicts."
+      "operationId": "allocationputapiallocationuploadsidchunksindex"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "index"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "integer"
+            "minimum": 0
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ApplicantChunk"
+  "/api/allocation/uploads/{id}/seal":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "post":
+      "tags":
+        - "Allocation"
+      "summary": "POST /api/allocation/uploads/{id}/seal"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationpostapiallocationuploadsidseal"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/allocation/runs/{id}/assignments":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Allocation"
+      "summary": "GET /api/allocation/runs/{id}/assignments"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationgetapiallocationrunsidassignments"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "after"
+          "in": "query"
+          "required": false
+          "schema":
+            "type": "string"
+          "description": "Exclusive candidate-ID cursor; maximum 2000 rows"
+  "/api/allocation/runs":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "post":
+      "tags":
+        - "Allocation"
+      "summary": "POST /api/allocation/runs"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationpostapiallocationruns"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "202":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AllocationRun"
+  "/api/allocation/runs/{id}":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Allocation"
+      "summary": "GET /api/allocation/runs/{id}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationgetapiallocationrunsid"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/allocation/active/{examId}":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Allocation"
+      "summary": "GET /api/allocation/active/{examId}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "allocationgetapiallocationactiveexamId"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "examId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+  "/api/cards/verify/{id}":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Cards"
+      "summary": "GET /api/cards/verify/{id}"
+      "description": "Public validity only; returns no personal details."
+      "operationId": "cardsgetapicardsverifyid"
+      "security": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/cards/profiles/{candidateId}":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "put":
+      "tags":
+        - "Cards"
+      "summary": "PUT /api/cards/profiles/{candidateId}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "cardsputapicardsprofilescandidateId"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "candidateId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CardProfile"
+  "/api/cards/runs/{runId}":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "post":
+      "tags":
+        - "Cards"
+      "summary": "POST /api/cards/runs/{runId}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "cardspostapicardsrunsrunId"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "202":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "runId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/cards/failures/{runId}":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Cards"
+      "summary": "GET /api/cards/failures/{runId}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "cardsgetapicardsfailuresrunId"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "runId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/cards/status/{runId}":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Cards"
+      "summary": "GET /api/cards/status/{runId}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "cardsgetapicardsstatusrunId"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "runId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/cards/{id}/download":
+    "servers":
+      -
+        "url": "http://localhost:3002"
+    "get":
+      "tags":
+        - "Cards"
+      "summary": "GET /api/cards/{id}/download"
+      "description": "Only current ready cards download. Replaced/queued cards return 409."
+      "operationId": "cardsgetapicardsiddownload"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Current admit-card PDF"
+          "content":
+            "application/pdf":
+              "schema":
+                "type": "string"
+                "format": "binary"
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/scans/batches":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "post":
+      "tags":
+        - "Scans"
+      "summary": "POST /api/scans/batches"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "scanspostapiscansbatches"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ScanBatch"
+  "/api/scans/sheets/{id}":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "get":
+      "tags":
+        - "Scans"
+      "summary": "GET /api/scans/sheets/{id}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "scansgetapiscanssheetsid"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/scans/sheets/{id}/chunks/{index}":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "put":
+      "tags":
+        - "Scans"
+      "summary": "PUT /api/scans/sheets/{id}/chunks/{index}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "scansputapiscanssheetsidchunksindex"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "index"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "integer"
+            "minimum": 0
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ScanChunk"
+  "/api/scans/sheets/{id}/complete":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "post":
+      "tags":
+        - "Scans"
+      "summary": "POST /api/scans/sheets/{id}/complete"
+      "description": "Verifies chunk/full checksums. Corrupt PNGs are retained as review_corrupt; extraction is a separate worker step."
+      "operationId": "scanspostapiscanssheetsidcomplete"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/scans/review":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "get":
+      "tags":
+        - "Scans"
+      "summary": "GET /api/scans/review"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "scansgetapiscansreview"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+  "/api/scoring/candidates":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "post":
+      "tags":
+        - "Scoring"
+      "summary": "POST /api/scoring/candidates"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "scoringpostapiscoringcandidates"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CandidateDates"
+  "/api/keys":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "post":
+      "tags":
+        - "Scoring"
+      "summary": "POST /api/keys"
+      "description": "Immutable numbered key. Multiple accepted answers allowed; non-dropped questions need an accepted answer. Sealed exams reject new keys."
+      "operationId": "scoringpostapikeys"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/Key"
+  "/api/answers/{id}":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "get":
+      "tags":
+        - "Scoring"
+      "summary": "GET /api/answers/{id}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "scoringgetapianswersid"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/scoring/runs":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "post":
+      "tags":
+        - "Scoring"
+      "summary": "POST /api/scoring/runs"
+      "description": "Freezes cohort/key references. Missing extraction/key coverage or count mismatch returns 409; zero-variance normalisation fails explicitly."
+      "operationId": "scoringpostapiscoringruns"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "202":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ScoringRun"
+  "/api/scoring/runs/{id}":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "get":
+      "tags":
+        - "Scoring"
+      "summary": "GET /api/scoring/runs/{id}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "scoringgetapiscoringrunsid"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/scoring/runs/{id}/marks":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "get":
+      "tags":
+        - "Scoring"
+      "summary": "GET /api/scoring/runs/{id}/marks"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "scoringgetapiscoringrunsidmarks"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/simulator/scoring-cohort":
+    "servers":
+      -
+        "url": "http://localhost:3003"
+    "post":
+      "tags":
+        - "Simulators"
+      "summary": "POST /api/simulator/scoring-cohort"
+      "description": "Development-only bulk fixture when ENABLE_SCORING_SIMULATOR=true. Bypasses upload path; no ingestion-throughput claim."
+      "operationId": "simulatorspostapisimulatorscoringcohort"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "201":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/SimulatorCohort"
+  "/api/results/{examId}/{candidateId}":
+    "servers":
+      -
+        "url": "http://localhost:3004"
+    "get":
+      "tags":
+        - "Publication"
+      "summary": "GET /api/results/{examId}/{candidateId}"
+      "description": "Candidate-scoped token required. Results remain hidden until ready and released. Every lookup checks the database gate even for cached bodies."
+      "operationId": "publicationgetapiresultsexamIdcandidateId"
+      "security":
+        -
+          "CandidateBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "examId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+        -
+          "name": "candidateId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+  "/api/result-cache/status":
+    "servers":
+      -
+        "url": "http://localhost:3004"
+    "get":
+      "tags":
+        - "Publication"
+      "summary": "GET /api/result-cache/status"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "publicationgetapiresultcachestatus"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+  "/api/result-cache/clear":
+    "servers":
+      -
+        "url": "http://localhost:3004"
+    "post":
+      "tags":
+        - "Publication"
+      "summary": "POST /api/result-cache/clear"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "publicationpostapiresultcacheclear"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+  "/api/result-access":
+    "servers":
+      -
+        "url": "http://localhost:3004"
+    "post":
+      "tags":
+        - "Publication"
+      "summary": "POST /api/result-access"
+      "description": "Development operator issues a one-hour exam/candidate-scoped HMAC token. This is not production candidate login."
+      "operationId": "publicationpostapiresultaccess"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ResultAccess"
+  "/api/publications":
+    "servers":
+      -
+        "url": "http://localhost:3004"
+    "post":
+      "tags":
+        - "Publication"
+      "summary": "POST /api/publications"
+      "description": "Allocate a revision attempt and request source export via events. Must prepare before future release time."
+      "operationId": "publicationpostapipublications"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "202":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/Publication"
+  "/api/publications/{id}":
+    "servers":
+      -
+        "url": "http://localhost:3004"
+    "get":
+      "tags":
+        - "Publication"
+      "summary": "GET /api/publications/{id}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "publicationgetapipublicationsid"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/publication-clock":
+    "servers":
+      -
+        "url": "http://localhost:3004"
+    "post":
+      "tags":
+        - "Publication"
+      "summary": "POST /api/publication-clock"
+      "description": "Local test control only when ENABLE_PUBLICATION_CLOCK=true; null restores real time."
+      "operationId": "publicationpostapipublicationclock"
+      "security":
+        -
+          "OperatorBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/Clock"
+  "/health/ready":
+    "get":
+      "summary": "/health/ready"
+      "security": []
+      "responses":
+        "200":
+          "description": "Healthy"
+        "503":
+          "description": "Unavailable"
+  "/charges":
+    "servers":
+      -
+        "url": "http://localhost:3010"
+    "post":
+      "tags":
+        - "Gateway"
+      "summary": "POST /charges"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "gatewaypostcharges"
+      "security":
+        -
+          "GatewayBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+        "504":
+          "description": "Provider timeout; charge may have succeeded. Reconcile/retry the same obligation."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/GatewayCharge"
+  "/charges/{id}":
+    "servers":
+      -
+        "url": "http://localhost:3010"
+    "get":
+      "tags":
+        - "Gateway"
+      "summary": "GET /charges/{id}"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "gatewaygetchargesid"
+      "security":
+        -
+          "GatewayBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/callbacks":
+    "servers":
+      -
+        "url": "http://localhost:3010"
+    "post":
+      "tags":
+        - "Gateway"
+      "summary": "POST /callbacks"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "gatewaypostcallbacks"
+      "security":
+        -
+          "GatewayBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/GatewayCallback"
+  "/clock/advance":
+    "servers":
+      -
+        "url": "http://localhost:3010"
+    "post":
+      "tags":
+        - "Gateway"
+      "summary": "POST /clock/advance"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "gatewaypostclockadvance"
+      "security":
+        -
+          "GatewayBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/GatewayAdvance"
+  "/callbacks/flush":
+    "servers":
+      -
+        "url": "http://localhost:3010"
+    "post":
+      "tags":
+        - "Gateway"
+      "summary": "POST /callbacks/flush"
+      "description": "Development interface; see source and README for lifecycle constraints."
+      "operationId": "gatewaypostcallbacksflush"
+      "security":
+        -
+          "GatewayBearer": []
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "additionalProperties": true
+                "description": "Response fields mirror the documented service state; additive fields are allowed."
+        "400":
+          "description": "Invalid request"
+        "401":
+          "description": "Invalid/missing credentials"
+        "404":
+          "description": "Not found or not released"
+        "409":
+          "description": "Conflict, incomplete or invalid state"
+        "500":
+          "description": "Unexpected server error"
+  "/health/live":
+    "get":
+      "summary": "/health/live"
+      "security": []
+      "responses":
+        "200":
+          "description": "Healthy"
+        "503":
+          "description": "Unavailable"
+"components":
+  "securitySchemes":
+    "OperatorBearer":
+      "type": "http"
+      "scheme": "bearer"
+      "description": "local-demo-token in local setup"
+    "GatewayBearer":
+      "type": "http"
+      "scheme": "bearer"
+      "description": "local-gateway-secret in local setup"
+    "CandidateBearer":
+      "type": "http"
+      "scheme": "bearer"
+      "description": "Signed token from /api/result-access; restricted to one exam/candidate, one-hour expiry"
+  "schemas":
+    "Error":
+      "type": "object"
+      "properties":
+        "error":
+          "type": "string"
+      "required": []
+    "FeeInput":
+      "type": "object"
+      "properties":
+        "candidateId":
+          "type": "string"
+          "maxLength": 100
+        "examId":
+          "type": "string"
+          "maxLength": 100
+      "required":
+        - "candidateId"
+        - "examId"
+    "PayInput":
+      "type": "object"
+      "properties":
+        "timeout":
+          "type": "boolean"
+      "required": []
+    "Fee":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "candidate_id":
+          "type": "string"
+        "exam_id":
+          "type": "string"
+        "amount":
+          "type": "integer"
+          "description": "Paise; standard fee is 50000"
+        "status":
+          "type": "string"
+          "enum":
+            - "pending"
+            - "paid"
+            - "waived"
+      "required":
+        - "id"
+        - "candidate_id"
+        - "exam_id"
+        - "amount"
+        - "status"
+    "PaymentCallback":
+      "type": "object"
+      "properties":
+        "obligationId":
+          "type": "string"
+          "format": "uuid"
+        "transactionId":
+          "type": "string"
+          "format": "uuid"
+        "amount":
+          "type": "integer"
+          "enum":
+            - 50000
+        "status":
+          "type": "string"
+          "enum":
+            - "success"
+      "required":
+        - "obligationId"
+        - "transactionId"
+        - "amount"
+        - "status"
+    "AllocationSnapshot":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+        "applicants":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "id":
+                "type": "string"
+              "appliedAt":
+                "type": "number"
+              "preferences":
+                "type": "array"
+                "items":
+                  "type": "string"
+                "minItems": 3
+                "maxItems": 3
+              "groundFloor":
+                "type": "boolean"
+              "scribe":
+                "type": "boolean"
+            "required":
+              - "id"
+              - "appliedAt"
+              - "preferences"
+              - "groundFloor"
+              - "scribe"
+          "minItems": 0
+          "maxItems": 900000
+        "capacities":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "id":
+                "type": "string"
+              "district":
+                "type": "string"
+              "centre":
+                "type": "string"
+              "sitting":
+                "type": "string"
+              "seats":
+                "type": "integer"
+                "minimum": 0
+              "groundFloor":
+                "type": "integer"
+                "minimum": 0
+              "scribes":
+                "type": "integer"
+                "minimum": 0
+            "required":
+              - "id"
+              - "district"
+              - "centre"
+              - "sitting"
+              - "seats"
+              - "groundFloor"
+              - "scribes"
+          "minItems": 0
+          "maxItems": 10000
+      "required":
+        - "examId"
+        - "applicants"
+        - "capacities"
+    "AllocationUpload":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+        "expectedApplicants":
+          "type": "integer"
+          "minimum": 1
+          "maximum": 900000
+        "capacities":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "id":
+                "type": "string"
+              "district":
+                "type": "string"
+              "centre":
+                "type": "string"
+              "sitting":
+                "type": "string"
+              "seats":
+                "type": "integer"
+                "minimum": 0
+              "groundFloor":
+                "type": "integer"
+                "minimum": 0
+              "scribes":
+                "type": "integer"
+                "minimum": 0
+            "required":
+              - "id"
+              - "district"
+              - "centre"
+              - "sitting"
+              - "seats"
+              - "groundFloor"
+              - "scribes"
+          "minItems": 0
+          "maxItems": 10000
+      "required":
+        - "examId"
+        - "expectedApplicants"
+        - "capacities"
+    "ApplicantChunk":
+      "type": "array"
+      "items":
+        "type": "object"
+        "properties":
+          "id":
+            "type": "string"
+          "appliedAt":
+            "type": "number"
+          "preferences":
+            "type": "array"
+            "items":
+              "type": "string"
+            "minItems": 3
+            "maxItems": 3
+          "groundFloor":
+            "type": "boolean"
+          "scribe":
+            "type": "boolean"
+        "required":
+          - "id"
+          - "appliedAt"
+          - "preferences"
+          - "groundFloor"
+          - "scribe"
+      "minItems": 1
+      "maxItems": 2000
+    "AllocationRun":
+      "type": "object"
+      "properties":
+        "snapshotId":
+          "type": "string"
+          "format": "uuid"
+      "required":
+        - "snapshotId"
+    "CardProfile":
+      "type": "object"
+      "properties":
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+          "pattern": "^[ -~]+$"
+        "photoBase64":
+          "type": "string"
+          "format": "byte"
+          "maxLength": 400000
+          "description": "PNG bytes encoded as base64"
+      "required":
+        - "name"
+        - "photoBase64"
+    "ScanBatch":
+      "type": "object"
+      "properties":
+        "batchId":
+          "type": "string"
+          "maxLength": 100
+        "hubId":
+          "type": "string"
+          "maxLength": 100
+        "sheets":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "examId":
+                "type": "string"
+              "sitting":
+                "type": "string"
+              "candidateId":
+                "type": "string"
+              "checksum":
+                "type": "string"
+                "pattern": "^[a-f0-9]{64}$"
+              "bytes":
+                "type": "integer"
+                "minimum": 1
+                "maximum": 16777216
+              "chunks":
+                "type": "integer"
+                "minimum": 1
+                "maximum": 64
+            "required":
+              - "examId"
+              - "sitting"
+              - "candidateId"
+              - "checksum"
+              - "bytes"
+              - "chunks"
+          "minItems": 1
+          "maxItems": 100
+      "required":
+        - "batchId"
+        - "hubId"
+        - "sheets"
+    "ScanChunk":
+      "type": "object"
+      "properties":
+        "dataBase64":
+          "type": "string"
+          "format": "byte"
+          "maxLength": 350000
+        "checksum":
+          "type": "string"
+          "pattern": "^[a-f0-9]{64}$"
+      "required":
+        - "dataBase64"
+        - "checksum"
+    "Key":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+        "sitting":
+          "type": "string"
+        "questions":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "accepted":
+                "type": "array"
+                "items":
+                  "type": "string"
+                  "enum":
+                    - "A"
+                    - "B"
+                    - "C"
+                    - "D"
+                "minItems": 0
+                "maxItems": 4
+              "dropped":
+                "type": "boolean"
+            "required":
+              - "accepted"
+              - "dropped"
+          "minItems": 150
+          "maxItems": 150
+        "final":
+          "type": "boolean"
+        "reason":
+          "type": "string"
+          "minLength": 1
+      "required":
+        - "examId"
+        - "sitting"
+        - "questions"
+        - "final"
+        - "reason"
+    "CandidateDates":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+        "candidates":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "candidateId":
+                "type": "string"
+              "dateOfBirth":
+                "type": "string"
+                "format": "date"
+            "required":
+              - "candidateId"
+              - "dateOfBirth"
+          "minItems": 1
+          "maxItems": 2000
+      "required":
+        - "examId"
+        - "candidates"
+    "ScoringRun":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+        "keyIds":
+          "type": "array"
+          "items":
+            "type": "string"
+            "format": "uuid"
+          "minItems": 1
+        "expectedSheets":
+          "type": "integer"
+          "minimum": 1
+      "required":
+        - "examId"
+        - "keyIds"
+        - "expectedSheets"
+    "Publication":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+        "runId":
+          "type": "string"
+          "format": "uuid"
+        "releaseAt":
+          "type": "string"
+          "format": "date-time"
+        "reason":
+          "type": "string"
+          "minLength": 1
+      "required":
+        - "examId"
+        - "runId"
+        - "releaseAt"
+        - "reason"
+    "ResultAccess":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+        "candidateId":
+          "type": "string"
+      "required":
+        - "examId"
+        - "candidateId"
+    "Clock":
+      "type": "object"
+      "properties":
+        "now":
+          "type": "string"
+          "format": "date-time"
+          "nullable": true
+      "required":
+        - "now"
+    "SimulatorCohort":
+      "type": "object"
+      "properties":
+        "examId":
+          "type": "string"
+        "count":
+          "type": "integer"
+          "minimum": 9
+          "maximum": 300000
+      "required":
+        - "examId"
+        - "count"
+    "GatewayCharge":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "amount":
+          "type": "integer"
+          "enum":
+            - 50000
+        "timeout":
+          "type": "boolean"
+      "required":
+        - "id"
+        - "amount"
+    "GatewayCallback":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "delaySeconds":
+          "type": "integer"
+          "minimum": 0
+          "maximum": 86400
+      "required":
+        - "id"
+        - "delaySeconds"
+    "GatewayAdvance":
+      "type": "object"
+      "properties":
+        "seconds":
+          "type": "integer"
+          "minimum": 0
+          "maximum": 86400
+      "required":
+        - "seconds"

@@ -1,0 +1,22 @@
+import {endpoints} from './runtime.mjs';
+import assert from 'node:assert/strict';
+async function call(base,path,body,expected=200,token='local-demo-token'){const response=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});assert.equal(response.status,expected,await response.clone().text());return response.json();}
+const api=(path,body,status)=>call(endpoints.applications+'/api',path,body,status);
+const gateway=(path,body)=>call(endpoints.gateway,path,body,200,'local-gateway-secret');
+const seed=process.argv[2] ?? 'demo';
+const fee=await api('/fees',{candidateId:`scenario-1-${seed}`,examId:'isolated-gateway'},201);
+assert.ok((await Promise.all(Array.from({length:10},()=>api('/fees',{candidateId:`scenario-1-${seed}`,examId:'isolated-gateway'},201)))).every(x=>x.id===fee.id));
+await api(`/fees/${fee.id}/pay`,{timeout:true},504);
+await Promise.all(Array.from({length:10},()=>api(`/fees/${fee.id}/pay`,{})));
+await gateway('/callbacks',{id:fee.id,delaySeconds:0});
+await gateway('/callbacks',{id:fee.id,delaySeconds:3600});
+assert.equal((await gateway('/callbacks/flush',{})).sent,1);
+assert.equal((await api(`/fees/${fee.id}`)).status,'paid');
+assert.equal((await gateway('/callbacks/flush',{})).sent,0);
+await gateway('/clock/advance',{seconds:3600});
+assert.equal((await gateway('/callbacks/flush',{})).sent,1);
+await api(`/fees/${fee.id}/reconcile`,{});
+assert.equal((await gateway(`/charges/${fee.id}`)).charges.length,1);
+assert.equal((await api(`/fees/${fee.id}`)).status,'paid');
+const forged=await fetch(endpoints.applications+'/api/payments/callback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({obligationId:fee.id})});assert.equal(forged.status,401);
+console.log('PASS scenario 1: timeout, concurrent retries, signed callbacks including one hour late, reconciliation, forged callback rejection',fee.id);

@@ -1,0 +1,210 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: pariksha
+      POSTGRES_PASSWORD: local
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U pariksha']
+      interval: 3s
+      retries: 20
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    hostname: rabbitmq
+    entrypoint: [sh, -c, 'chown rabbitmq:rabbitmq /var/lib/rabbitmq/.erlang.cookie 2>/dev/null || true; exec docker-entrypoint.sh rabbitmq-server']
+    environment:
+      RABBITMQ_DEFAULT_USER: pariksha
+      RABBITMQ_DEFAULT_PASS: local
+    ports: ['15672:15672']
+    volumes: ['rabbitdata:/var/lib/rabbitmq']
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      interval: 5s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --maxmemory, 256mb, --maxmemory-policy, allkeys-lru]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      retries: 20
+  objectstore:
+    image: chrislusf/seaweedfs@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
+    command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json -ip=objectstore
+    ports: ['8333:8333']
+    volumes: ['objects:/data', './infra/s3.json:/etc/seaweedfs/s3.json:ro']
+  card-objectstore:
+    image: chrislusf/seaweedfs@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
+    command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json -ip=card-objectstore
+    restart: unless-stopped
+    ports: ['8334:8333']
+    volumes: ['./data/card-objectstore:/data', './infra/s3.json:/etc/seaweedfs/s3.json:ro']
+  applications: &api
+    build: .
+    restart: unless-stopped
+    environment: &environment
+      SERVICE_NAME: applications
+      DATABASE_URL: postgres://pariksha:local@postgres:5432/applications
+      BROKER_URL: amqp://pariksha:local@rabbitmq
+    ports: ['3001:3000']
+    depends_on: &dependencies
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://localhost:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      retries: 20
+  exams:
+    <<: *api
+    ports: ['3002:3000']
+    environment:
+      <<: *environment
+      SERVICE_NAME: exams
+      DATABASE_URL: postgres://pariksha:local@postgres:5432/exams
+      S3_CARDS_ENDPOINT: http://card-objectstore:8333
+  scoring:
+    <<: *api
+    ports: ['3003:3000']
+    environment:
+      <<: *environment
+      SERVICE_NAME: scoring
+      DATABASE_URL: postgres://pariksha:local@postgres:5432/scoring
+      ENABLE_SCORING_SIMULATOR: 'true'
+  publication:
+    <<: *api
+    ports: ['3004:3000']
+    environment:
+      <<: *environment
+      SERVICE_NAME: publication
+      DATABASE_URL: postgres://pariksha:local@postgres:5432/publication
+      ENABLE_PUBLICATION_CLOCK: 'true'
+  applications-worker: &worker
+    build: .
+    restart: unless-stopped
+    command: [node, dist/worker.js]
+    environment: *environment
+    depends_on: *dependencies
+  applications-outbox:
+    <<: *worker
+    environment:
+      <<: *environment
+      WORK_KIND: outbox
+  exams-worker:
+    <<: *worker
+    environment: &examsenv
+      <<: *environment
+      SERVICE_NAME: exams
+      DATABASE_URL: postgres://pariksha:local@postgres:5432/exams
+      S3_CARDS_ENDPOINT: http://card-objectstore:8333
+  exams-outbox:
+    <<: *worker
+    environment:
+      <<: *examsenv
+      WORK_KIND: outbox
+  scoring-worker:
+    <<: *worker
+    environment: &scoringenv
+      <<: *environment
+      SERVICE_NAME: scoring
+      DATABASE_URL: postgres://pariksha:local@postgres:5432/scoring
+      ENABLE_SCORING_SIMULATOR: 'true'
+  scoring-outbox:
+    <<: *worker
+    environment:
+      <<: *scoringenv
+      WORK_KIND: outbox
+  publication-worker:
+    <<: *worker
+    environment: &publicationenv
+      <<: *environment
+      SERVICE_NAME: publication
+      DATABASE_URL: postgres://pariksha:local@postgres:5432/publication
+      ENABLE_PUBLICATION_CLOCK: 'true'
+  publication-outbox:
+    <<: *worker
+    environment:
+      <<: *publicationenv
+      WORK_KIND: outbox
+  gateway-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: local
+      POSTGRES_DB: gateway
+    volumes: ['gatewaydata:/var/lib/postgresql/data']
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U gateway']
+      interval: 3s
+      retries: 20
+  gateway:
+    build: .
+    command: [node, dist/gateway.js]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://gateway:local@gateway-db:5432/gateway
+      CALLBACK_URL: http://applications:3000
+    ports: ['3010:3000']
+    depends_on:
+      gateway-db: {condition: service_healthy}
+
+  card-worker:
+    profiles: [cards]
+    <<: *worker
+    command: [node, dist/card-worker.js]
+    stop_grace_period: 30s
+    environment: *examsenv
+
+  card-urgent-worker:
+    profiles: [cards]
+    <<: *worker
+    command: [node, dist/card-worker.js]
+    stop_grace_period: 30s
+    environment:
+      <<: *examsenv
+      CARD_LANE: urgent
+
+  scenarios:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: Dockerfile.tools
+    working_dir: /workspace
+    command: [--minimum]
+    depends_on:
+      applications: {condition: service_healthy}
+      exams: {condition: service_healthy}
+      scoring: {condition: service_healthy}
+      publication: {condition: service_healthy}
+      gateway: {condition: service_started}
+      card-objectstore: {condition: service_started}
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME}
+      DOCKER_RUNNER: '1'
+      APPLICATIONS_URL: http://applications:3000
+      EXAMS_URL: http://exams:3000
+      SCORING_URL: http://scoring:3000
+      PUBLICATION_URL: http://publication:3000
+      GATEWAY_URL: http://gateway:3000
+      S3_URL: http://objectstore:8333
+      CARD_S3_URL: http://card-objectstore:8333
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./tmp:/workspace/tmp
+volumes:
+  pgdata:
+  rabbitdata:
+  objects:
+  gatewaydata:
+
+
+
+
+
+
+
+
+
+
